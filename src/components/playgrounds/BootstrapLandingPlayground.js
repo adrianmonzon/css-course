@@ -434,7 +434,7 @@ export default function BootstrapLandingPlayground() {
           {bpLabel(width)}
         </span>
         <label className="flex items-center gap-2 text-sm text-text-muted cursor-pointer ml-auto">
-          <input type="checkbox" checked={showCode} onChange={(e) => setShowCode(e.target.checked)} defaultChecked />
+          <input type="checkbox" checked={showCode} onChange={(e) => setShowCode(e.target.checked)} />
           Mostrar código
         </label>
         <button

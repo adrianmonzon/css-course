@@ -29,7 +29,7 @@ export default function PlaygroundEmbed({ src, title, height = 600 }) {
       <iframe
         src={src}
         title={title}
-        className="w-full border-0 bg-white"
+        className="w-full border-0 bg-surface"
         style={{ height: expanded ? "90vh" : `${height}px` }}
       />
     </div>

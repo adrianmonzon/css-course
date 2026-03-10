@@ -18,7 +18,7 @@ function CssEditorSection({ title, subtitle, description, previewContent, defaul
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5">
         {/* Preview */}
         <div
-          className="rounded-xl border border-border bg-gray-50 dark:bg-white/5 p-5 overflow-auto resize-x"
+          className="rounded-xl border border-border bg-surface-lighter p-5 overflow-auto resize-x"
           style={{ minHeight: previewMinHeight }}
         >
           <style>{css}</style>
@@ -95,21 +95,21 @@ function CardsPreview() {
     <div className="cards-demo" style={{ margin: -4 }}>
       {cards.map((c) => (
         <article key={c.title} className="course-card" style={{
-          background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb",
+          background: "#1c1c2e", borderRadius: 14, border: "1px solid #2a2a40",
           margin: 4, marginBottom: 12, overflow: "hidden", display: "inline-block",
-          verticalAlign: "top", width: "100%", boxShadow: "0 10px 24px rgba(15,23,42,0.12)",
+          verticalAlign: "top", width: "100%", boxShadow: "0 10px 24px rgba(0,0,0,0.4)",
         }}>
           <div style={{ height: 150, overflow: "hidden" }}>
             <img src={c.img} alt={c.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           </div>
           <div style={{ padding: 14 }}>
-            <h4 style={{ fontWeight: 600, fontSize: "1rem", marginBottom: 4, color: "#0f172a" }}>{c.title}</h4>
-            <p style={{ fontSize: "0.78rem", color: "#6b7280", marginBottom: 6 }}>{c.level}</p>
-            <p style={{ fontSize: "0.9rem", color: "#4b5563", marginBottom: 6 }}>{c.desc}</p>
+            <h4 style={{ fontWeight: 600, fontSize: "1rem", marginBottom: 4, color: "#f1f1f8" }}>{c.title}</h4>
+            <p style={{ fontSize: "0.78rem", color: "#9494b0", marginBottom: 6 }}>{c.level}</p>
+            <p style={{ fontSize: "0.9rem", color: "#b0b0c8", marginBottom: 6 }}>{c.desc}</p>
             <div className="course-card-footer" style={{
-              marginTop: 6, paddingTop: 6, borderTop: "1px dashed #e5e7eb",
+              marginTop: 6, paddingTop: 6, borderTop: "1px dashed #2a2a40",
             }}>
-              <span style={{ display: "block", marginBottom: 4, fontSize: "0.83rem", color: "#6b7280" }}>Duración: {c.dur}</span>
+              <span style={{ display: "block", marginBottom: 4, fontSize: "0.83rem", color: "#9494b0" }}>Duración: {c.dur}</span>
               <button style={{
                 borderRadius: 999, border: "none", padding: "6px 14px", fontSize: "0.85rem",
                 cursor: "pointer", fontWeight: 500, background: "linear-gradient(135deg,#2563eb,#1d4ed8)", color: "#fff",
@@ -126,7 +126,7 @@ function CardsPreview() {
 function FormPreview() {
   return (
     <div className="form-demo" style={{
-      background: "#f9fafb", borderRadius: 14, padding: 14, border: "1px solid #e5e7eb",
+      background: "#1c1c2e", borderRadius: 14, padding: 14, border: "1px solid #2a2a40",
     }}>
       <form>
         {[
@@ -134,18 +134,18 @@ function FormPreview() {
           { id: "email", label: "Correo electrónico", type: "email", placeholder: "nombre@ejemplo.com" },
         ].map((f) => (
           <div key={f.id} className="form-field" style={{ marginBottom: 12 }}>
-            <label style={{ display: "block", marginBottom: 4, fontSize: "0.85rem", color: "#374151" }}>{f.label}</label>
+            <label style={{ display: "block", marginBottom: 4, fontSize: "0.85rem", color: "#b0b0c8" }}>{f.label}</label>
             <input type={f.type} placeholder={f.placeholder} style={{
-              width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1",
-              fontSize: "inherit", background: "#fff",
+              width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #2a2a40",
+              fontSize: "inherit", background: "#131320", color: "#f1f1f8",
             }} />
           </div>
         ))}
         <div className="form-field" style={{ marginBottom: 12 }}>
-          <label style={{ display: "block", marginBottom: 4, fontSize: "0.85rem", color: "#374151" }}>Tipo de consulta</label>
+          <label style={{ display: "block", marginBottom: 4, fontSize: "0.85rem", color: "#b0b0c8" }}>Tipo de consulta</label>
           <select style={{
-            width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1",
-            fontSize: "inherit", background: "#fff",
+            width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #2a2a40",
+            fontSize: "inherit", background: "#131320", color: "#f1f1f8",
           }}>
             <option>Soporte técnico</option>
             <option>Dudas sobre los cursos</option>
@@ -153,16 +153,16 @@ function FormPreview() {
           </select>
         </div>
         <div className="form-field" style={{ marginBottom: 12 }}>
-          <label style={{ display: "block", marginBottom: 4, fontSize: "0.85rem", color: "#374151" }}>Mensaje</label>
+          <label style={{ display: "block", marginBottom: 4, fontSize: "0.85rem", color: "#b0b0c8" }}>Mensaje</label>
           <textarea placeholder="Escribe tu mensaje..." style={{
-            width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1",
-            fontSize: "inherit", background: "#fff", minHeight: 90, resize: "vertical",
+            width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #2a2a40",
+            fontSize: "inherit", background: "#131320", color: "#f1f1f8", minHeight: 90, resize: "vertical",
           }} />
         </div>
         <div className="form-actions" style={{ marginTop: 8 }}>
           <button type="button" style={{
             borderRadius: 999, border: "none", padding: "6px 14px", fontSize: "0.85rem",
-            cursor: "pointer", fontWeight: 500, background: "#e5e7eb", color: "#111827", marginRight: 8,
+            cursor: "pointer", fontWeight: 500, background: "#2a2a40", color: "#f1f1f8", marginRight: 8,
           }}>Cancelar</button>
           <button type="button" style={{
             borderRadius: 999, border: "none", padding: "6px 14px", fontSize: "0.85rem",

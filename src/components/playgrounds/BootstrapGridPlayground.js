@@ -30,12 +30,12 @@ function resolveSpan(resp, w) {
 
 /* ── 4 examples matching the original playground ── */
 const COLORS = [
-  'rgba(109,40,217,.12)', 'rgba(16,185,129,.12)', 'rgba(59,130,246,.12)',
-  'rgba(236,72,153,.12)', 'rgba(245,158,11,.12)', 'rgba(244,63,94,.12)',
+  'rgba(124,58,237,.20)', 'rgba(45,212,191,.20)', 'rgba(59,130,246,.20)',
+  'rgba(236,72,153,.20)', 'rgba(245,158,11,.20)', 'rgba(244,63,94,.20)',
 ];
 const BORDERS = [
-  'rgba(109,40,217,.45)', 'rgba(16,185,129,.45)', 'rgba(59,130,246,.45)',
-  'rgba(236,72,153,.45)', 'rgba(245,158,11,.45)', 'rgba(244,63,94,.45)',
+  'rgba(124,58,237,.55)', 'rgba(45,212,191,.55)', 'rgba(59,130,246,.55)',
+  'rgba(236,72,153,.55)', 'rgba(245,158,11,.55)', 'rgba(244,63,94,.55)',
 ];
 
 const EXAMPLES = [
@@ -174,7 +174,7 @@ function GridExample({ example, width, showOverlay }) {
               <div className="absolute inset-0 z-10 pointer-events-none mt-8 px-3">
                 <div className="h-full grid grid-cols-12 gap-1">
                   {Array.from({ length: 12 }, (_, i) => (
-                    <div key={i} className="border border-dashed border-red-400/30 bg-red-400/5 rounded" />
+                    <div key={i} className="border border-dashed border-violet-400/30 bg-violet-400/10 rounded" />
                   ))}
                 </div>
               </div>

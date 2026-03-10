@@ -116,7 +116,7 @@ function ColorSection() {
           <div
             key={s.name}
             className="h-10 rounded-lg flex items-center justify-center text-xs font-mono font-bold px-1"
-            style={{ background: s.bg, color: s.text || '#1e293b' }}
+            style={{ background: s.bg, color: s.text || '#0c0c14' }}
           >
             {s.name}
           </div>
