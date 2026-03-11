@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Variables</title>
+</head>
+
+<body>
+     <header class="header">
+         <div class="logo"><a href="/">desarrolloFront</a></div>
+         <nav class="main-nav">
+             <ul class="main-nav__items">
+                 <li class="main-nav__item">
+                     <a href="/src/views/css-views/main.html">CSS</a>
+                 </li>
+                 <li class="main-nav__item">
+                     <a href="/src/views/javascript-views/main.html">JavaScript</a>
+                 </li>
+                 <li class="main-nav__item">
+                     <a href="/src/views/vue-views/main.html">Vue</a>
+                 </li>
+                 <li class="main-nav__item">
+                     <a href="/src/views/webpack/main.html">Webpack</a>
+                 </li>
+             </ul>
+         </nav>
+     </header>
+    <h1>Variables</h1>
+    <ul>
+        <li>
+            <h2><code>:root { <br>
+                    --my-color: #2A7DB5; <br>
+                    }</code></h2>
+            <p>El pseudo elemento :root hace referencia a toda la hoja de estilos, por eso hay que incluir ahí las
+                variables.</p>
+            <p><code>.title {<br>
+                    <b>color: var(--my-color);</b><br>
+                    }</code></p>
+        </li>
+    </ul>
+</body>
+
+</html>

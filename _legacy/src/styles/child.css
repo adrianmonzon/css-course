@@ -1,0 +1,11 @@
+div>span {
+    color: red;
+}
+
+div>span>p {
+    color: orange;
+}
+
+img {
+    width: 30rem;
+}
