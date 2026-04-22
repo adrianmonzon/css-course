@@ -46,6 +46,13 @@ export default function Home() {
       href: "/dwr",
       icon: "📱",
     },
+    {
+      title: "Next.js",
+      description:
+        "Estilos, componentes, layouts, routing, hooks, base de datos, Vercel",
+      href: "/apuntes-next",
+      icon: "▲",
+    },
   ];
 
   return (

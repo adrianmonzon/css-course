@@ -98,6 +98,21 @@ const sections = [
       { title: "Repaso Final", href: "/dwr/repaso" },
     ],
   },
+  {
+    title: "Next.js",
+    href: "/apuntes-next",
+    icon: "▲",
+    children: [
+      { title: "Estilos", href: "/apuntes-next/estilos" },
+      { title: "Image Component", href: "/apuntes-next/image" },
+      { title: "Routing", href: "/apuntes-next/routing" },
+      { title: "Navegación", href: "/apuntes-next/navegacion" },
+      { title: "Hooks", href: "/apuntes-next/hooks" },
+      { title: "Code Splitting", href: "/apuntes-next/code-splitting" },
+      { title: "Base de Datos", href: "/apuntes-next/database" },
+      { title: "Fetching de Datos", href: "/apuntes-next/fetching" },
+    ],
+  },
 ];
 
 export default function Sidebar() {

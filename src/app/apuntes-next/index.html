@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Comentarios del Código - Explicaciones</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1><span class="emoji">📚</span> Comentarios del Código - Explicaciones</h1>
+        <p class="subtitle">Documento que responde a las preguntas e instrucciones encontradas en los comentarios del código.</p>
+        
+        <hr>
+        
+        <!-- SECTION 1 -->
+        <h2>1. Importación de estilos globales en layout.tsx</h2>
+        
+        <div class="section">
+            <p><strong>Ubicación:</strong> <span class="location">app/layout.tsx</span></p>
+            
+            <h3>Comentario original:</h3>
+            <div class="code-block">
+<code>// Hay que importar siempre los estilos que vienen ya predefinidos para que se apliquen al archivo que queramos y empiece a coger forma</code>
+            </div>
+            
+            <h3>Explicación:</h3>
+            <p>En Next.js, los estilos CSS globales deben importarse en el <strong>Layout raíz</strong> (<code>app/layout.tsx</code>), no en componentes individuales.</p>
+            
+            <h3><span class="emoji">❓</span> ¿Por qué funciona así?</h3>
+            <p>Next.js utiliza un modelo de <strong>estilos globales centralizados</strong>:</p>
+            <ul>
+                <li>Los estilos se importan en el lugar más alto de la jerarquía de componentes</li>
+                <li>El <code>layout.tsx</code> actúa como el contenedor raíz de toda la aplicación</li>
+                <li>Todos los componentes heredan estos estilos</li>
+            </ul>
+            
+            <h3><span class="emoji">⚠️</span> Consecuencia:</h3>
+            <p>Si importas CSS global en <code>page.tsx</code> o en otros componentes, causará un error de build porque Next.js no permite importar CSS global desde múltiples lugares (podría haber conflictos).</p>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 2 -->
+        <h2>2. Por qué los estilos globales solo aplican al Layout</h2>
+        
+        <div class="section">
+            <p><strong>Ubicación:</strong> <span class="location">app/ui/global.css</span></p>
+            
+            <h3>Comentario original:</h3>
+            <div class="code-block">
+<code>/* Aquí podemos añadir estilos que apliquen a toda la página. Explica por qué solo aplica al layout y por qué si lo importo en el page.tsx no se aplica el estilo */</code>
+            </div>
+            
+            <h3><span class="emoji">✅</span> ¿Por qué aplica en el Layout?</h3>
+            <p>El <code>layout.tsx</code> es el componente <strong>raíz</strong> que envuelve todo:</p>
+            <div class="code-block">
+<code>export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    &lt;html lang="en"&gt;
+      &lt;body&gt;
+        {/* Aquí va el children (page.tsx, otros componentes, etc.) */}
+        {children}
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code>
+            </div>
+            <p>Los estilos importados aquí se aplican a <strong>todo el HTML</strong> que renderiza, incluyendo los <code>children</code>.</p>
+            
+            <h3><span class="emoji">✅</span> ¿Puedo importar CSS global en page.tsx?</h3>
+            <div class="success-box">
+                <strong>Sí, es posible.</strong> A diferencia de lo que se creía anteriormente, Next.js <strong>permite</strong> importar CSS global en componentes como <code>page.tsx</code>, especialmente en versiones recientes.
+                <p>Esto funciona porque <code>page.tsx</code> sigue siendo parte del árbol de componentes que se renderiza, aunque es recomendable centralizarlo en el Layout para mejor organización.</p>
+            </div>
+            
+            <h3><span class="emoji">🎯</span> Solución: Cómo aplicar estilos específicos a page.tsx</h3>
+            <p>Si quieres estilos específicos para <code>page.tsx</code>, tienes varias opciones:</p>
+            
+            <h4>1. CSS Modules (estilos locales):</h4>
+            <div class="code-block">
+<code>import styles from "./page.module.css";
+
+export default function Page() {
+  return &lt;h1 className={styles.title}&gt;Home&lt;/h1&gt;;
+}</code>
+            </div>
+            
+            <h4>2. Tailwind CSS (con clases de utilidad):</h4>
+            <div class="code-block">
+<code>export default function Page() {
+  return &lt;h1 className="text-2xl font-bold"&gt;Home&lt;/h1&gt;;
+}</code>
+            </div>
+            
+            <h4>3. Estilos inline:</h4>
+            <div class="code-block">
+<code>export default function Page() {
+  return &lt;h1 style={{ fontSize: "2rem", fontWeight: "bold" }}&gt;Home&lt;/h1&gt;;
+}</code>
+            </div>
+            
+            <h3><span class="emoji">📊</span> Jerarquía de estilos en Next.js:</h3>
+            <div class="code-block">
+<code>app/layout.tsx
+    └── import './ui/global.css'  ✅ CSS Global (aplica a todo)
+
+    └── app/page.tsx
+         └── import './page.module.css'  ✅ CSS Local (solo para page)
+         └── className="tailwind-class"  ✅ Tailwind (solo para página)
+         └── style={{...}}               ✅ Inline (solo para página)</code>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SUMMARY 1 -->
+        <h2><span class="emoji">📌</span> Resumen - Reglas Clave</h2>
+        <table>
+            <tr>
+                <th>Regla</th>
+                <th>Descripción</th>
+            </tr>
+            <tr>
+                <td><strong>CSS Global en Layout</strong></td>
+                <td>✅ Se importa en <code>app/layout.tsx</code></td>
+            </tr>
+            <tr>
+                <td><strong>CSS Global en otros archivos</strong></td>
+                <td>✅ También es posible (aunque mejor centralizarlo en Layout)</td>
+            </tr>
+            <tr>
+                <td><strong>CSS Modules</strong></td>
+                <td>✅ Se usan en componentes específicos (<code>.module.css</code>)</td>
+            </tr>
+            <tr>
+                <td><strong>Tailwind/Inline</strong></td>
+                <td>✅ Se usan directamente en componentes</td>
+            </tr>
+        </table>
+        
+        <hr>
+        
+        <!-- SECTION 3 -->
+        <h2>3. CSS Modules: Estilos Locales para Componentes</h2>
+        
+        <div class="section">
+            <p><strong>Ubicación:</strong> <span class="location">app/page.module.css</span> y <span class="location">app/page.tsx</span></p>
+            
+            <h3>¿Qué son los CSS Modules?</h3>
+            <p>Los CSS Modules son archivos CSS que se importan como objetos JavaScript en componentes React. Cada clase CSS se convierte en una propiedad del objeto, garantizando que los estilos sean <strong>locales al componente</strong> (no globales).</p>
+            
+            <div class="info-box">
+                <strong>Ventaja principal:</strong> Los nombres de clase se "scopean" automáticamente, evitando conflictos de nombres entre componentes.
+            </div>
+            
+            <h3><span class="emoji">📝</span> Implementación práctica en la home</h3>
+            
+            <h4>1. Crear archivo page.module.css:</h4>
+            <div class="code-block">
+<code>.homeContainer {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+
+.headerBox {
+  display: flex;
+  height: 5rem;
+  align-items: flex-end;
+  border-radius: 0.5rem;
+  background-color: #3b82f6;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .headerBox {
+    height: 13rem;
+  }
+}
+
+.leftSection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  border-radius: 0.5rem;
+  background-color: #f3f4f6;
+  padding: 2.5rem 1.5rem;
+}
+
+.welcomeText {
+  font-size: 1.25rem;
+  color: #1f2937;
+}
+
+.welcomeLink {
+  color: #3b82f6;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.loginButton {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  border-radius: 0.5rem;
+  background-color: #3b82f6;
+  padding: 0.75rem 1.5rem;
+  color: white;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.loginButton:hover {
+  background-color: #60a5fa;
+}</code>
+            </div>
+            
+            <h4>2. Importar en page.tsx:</h4>
+            <div class="code-block">
+<code>import styles from './page.module.css';
+
+export default function Page() {
+  return (
+    &lt;main className={styles.homeContainer}&gt;
+      &lt;div className={styles.headerBox}&gt;
+        {/* Contenido */}
+      &lt;/div&gt;
+      &lt;div className={styles.contentWrapper}&gt;
+        &lt;div className={styles.leftSection}&gt;
+          &lt;p className={styles.welcomeText}&gt;
+            Bienvenido
+          &lt;/p&gt;
+          &lt;a className={styles.welcomeLink}&gt;Link&lt;/a&gt;
+          &lt;button className={styles.loginButton}&gt;
+            Log in
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/main&gt;
+  );
+}</code>
+            </div>
+            
+            <h3><span class="emoji">🔍</span> ¿Cómo funciona bajo el capó?</h3>
+            <p>Cuando compilas el proyecto, Next.js transforma el CSS Module:</p>
+            
+            <div class="code-block">
+<code>// Lo que defines en page.module.css:
+.homeContainer { ... }
+.headerBox { ... }
+
+// Se convierte en:
+// styles.homeContainer = "page_homeContainer__abc123"
+// styles.headerBox = "page_headerBox__def456"
+
+// En el HTML final:
+&lt;main className="page_homeContainer__abc123"&gt;
+&lt;/main&gt;</code>
+            </div>
+            
+            <p>Los nombres de clase se hacen <strong>únicos globalmente</strong> con un hash automático, garantizando que no haya conflictos incluso si otro componente usa <code>.homeContainer</code>.</p>
+            
+            <h3><span class="emoji">⚖️</span> CSS Modules vs Tailwind vs CSS Global</h3>
+            <table>
+                <tr>
+                    <th>Método</th>
+                    <th>Ámbito</th>
+                    <th>Caso de uso</th>
+                </tr>
+                <tr>
+                    <td><strong>CSS Global</strong></td>
+                    <td>🌍 Global (toda la app)</td>
+                    <td>Reset, variables, tipografía base</td>
+                </tr>
+                <tr>
+                    <td><strong>CSS Modules</strong></td>
+                    <td>🏠 Local (componente)</td>
+                    <td>Estilos complejos específicos</td>
+                </tr>
+                <tr>
+                    <td><strong>Tailwind CSS</strong></td>
+                    <td>✨ Clases de utilidad</td>
+                    <td>Estilos rápidos y componentes simples</td>
+                </tr>
+                <tr>
+                    <td><strong>Inline styles</strong></td>
+                    <td>🎯 Específico</td>
+                    <td>Estilos dinámicos basados en datos</td>
+                </tr>
+            </table>
+            
+            <h3><span class="emoji">✅</span> Ventajas de CSS Modules</h3>
+            <ul>
+                <li><strong>Sin conflictos de nombres:</strong> No importa si otros componentes usan las mismas clases</li>
+                <li><strong>Fácil de mantener:</strong> Los estilos viajan con el componente</li>
+                <li><strong>Seguridad de tipos:</strong> Si borras una clase, el IDE lo detecta</li>
+                <li><strong>Mejor rendimiento:</strong> Solo carga los estilos necesarios para cada página</li>
+            </ul>
+            
+            <h3><span class="emoji">❌</span> Consideraciones</h3>
+            <ul>
+                <li>No puedes usar pseudoelementos globales (necesitan CSS global)</li>
+                <li>Requiere más código que Tailwind para estilos simples</li>
+                <li>Menor reutilización de estilos entre componentes</li>
+            </ul>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 4 -->
+        <h2>4. Implementación de Google Fonts: Montserrat</h2>
+        
+        <div class="section">
+            <p><strong>Archivos modificados:</strong></p>
+            <ul>
+                <li><span class="location">app/ui/fonts.ts</span> - Configuración de fuentes</li>
+                <li><span class="location">app/layout.tsx</span> - Importación y uso</li>
+            </ul>
+            
+            <h3>Cómo se implementó:</h3>
+            
+            <h4>1. Crear app/ui/fonts.ts:</h4>
+            <div class="code-block">
+<code>import { Montserrat } from 'next/font/google';
+
+export const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-montserrat',
+});</code>
+            </div>
+            
+            <h4>2. Importar en app/layout.tsx:</h4>
+            <div class="code-block">
+<code>import { montserrat } from './ui/fonts';
+
+export default function RootLayout({ children }) {
+  return (
+    &lt;html lang="en" className={montserrat.className}&gt;
+      &lt;body&gt;{children}&lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</code>
+            </div>
+            
+            <h3>¿Qué hace cada parte?</h3>
+            <ul>
+                <li><strong><code>import { Montserrat } from 'next/font/google'</code></strong> - Trae la fuente desde Google Fonts</li>
+                <li><strong><code>weight: ['400', '500', '600', '700', '800']</code></strong> - Especifica qué pesos (grosores) descargar</li>
+                <li><strong><code>subsets: ['latin']</code></strong> - Optimiza descargando solo caracteres latinos</li>
+                <li><strong><code>className={montserrat.className}</code></strong> - Aplica la fuente a todo el HTML</li>
+            </ul>
+            
+            <h3><span class="emoji">🔍</span> Autocomplete para localizar fuentes</h3>
+            <div class="info-box">
+                <strong>¿Sabías que hay autocomplete?</strong> Cuando importas desde <code>next/font/google</code>, tu editor (VS Code) tiene soporte para autocomplete. Simplemente escribe parte del nombre de la fuente deseada y el IDE te mostrará una lista de opciones disponibles en Google Fonts. Esto hace muy fácil encontrar y seleccionar la fuente perfecta sin necesidad de consultar documentación externa.
+            </div>
+            
+            <h4>Ejemplo de autocomplete:</h4>
+            <div class="code-block">
+<code>// Empieza a escribir:
+import { /* Aquí sale autocomplete */
+
+// Si escribes "Rob" verás:
+// - Roboto
+// - Roboto Condensed
+// - Roboto Flex
+// - Roboto Mono
+// - Roboto Serif
+// etc.</code>
+            </div>
+            
+            <div class="success-box">
+                La fuente se descarga automáticamente desde <strong>Google Fonts</strong> y se sirve optimizada. No necesitas archivos locales ni visitar sitios externos para buscar fuentes.
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 5 -->
+        <h2>5. Componente Image de Next.js vs HTML &lt;img&gt;</h2>
+        
+        <div class="section">
+            <p><strong>Ubicación:</strong> <span class="location">app/ui/invoices/table.tsx</span></p>
+            
+            <h3>¿Qué es el componente Image?</h3>
+            <p>Next.js proporciona un componente <code>&lt;Image&gt;</code> optimizado que reemplaza al elemento HTML <code>&lt;img&gt;</code> estándar. Es una evolución que trae múltiples mejoras de rendimiento y funcionalidad.</p>
+            
+            <h3><span class="emoji">🖼️</span> Diferencias principales</h3>
+            
+            <h4>1. HTML img normal:</h4>
+            <div class="code-block">
+<code>&lt;img 
+  src="/customers/avatar.png" 
+  alt="Customer avatar"
+  width="32"
+  height="32"
+/&gt;</code>
+            </div>
+            
+            <h4>2. Next.js Image component:</h4>
+            <div class="code-block">
+<code>import Image from 'next/image';
+
+&lt;Image
+  src="/customers/avatar.png"
+  alt="Customer avatar"
+  width={32}
+  height={32}
+/&gt;</code>
+            </div>
+            
+            <h3><span class="emoji">⚡</span> Ventajas de usar Image</h3>
+            <table>
+                <tr>
+                    <th>Característica</th>
+                    <th>&lt;img&gt; normal</th>
+                    <th>&lt;Image&gt; de Next.js</th>
+                </tr>
+                <tr>
+                    <td><strong>Optimización automática</strong></td>
+                    <td>❌ No</td>
+                    <td>✅ Sí, convierte a WebP, avif</td>
+                </tr>
+                <tr>
+                    <td><strong>Carga responsiva</strong></td>
+                    <td>❌ Carga toda la imagen</td>
+                    <td>✅ Carga diferentes tamaños según el dispositivo</td>
+                </tr>
+                <tr>
+                    <td><strong>Lazy loading automático</strong> (carga solo cuando la imagen se ve en pantalla)</td>
+                    <td>❌ Necesita JavaScript</td>
+                    <td>✅ Nativo, no necesita JS</td>
+                </tr>
+                <tr>
+                    <td><strong>Prevención de Layout Shift</strong></td>
+                    <td>❌ Puede desplazar el contenido</td>
+                    <td>✅ Requiere width/height para evitar cambios</td>
+                </tr>
+                <tr>
+                    <td><strong>Caché automático</strong></td>
+                    <td>❌ Gestión manual</td>
+                    <td>✅ Integrada en Next.js</td>
+                </tr>
+                <tr>
+                    <td><strong>Blur placeholder</strong></td>
+                    <td>❌ No disponible</td>
+                    <td>✅ Opción <code>blurDataURL</code> para efecto blur</td>
+                </tr>
+            </table>
+            
+            <h3><span class="emoji">🎯</span> Ejemplo práctico con propiedades</h3>
+            <div class="code-block">
+<code>import Image from 'next/image';
+
+export default function CustomerAvatar({ imageUrl, name }) {
+  return (
+    &lt;Image
+      src={imageUrl}
+      alt={`Avatar de ${name}`}
+      width={40}
+      height={40}
+      className="rounded-full"
+      priority={false}
+      placeholder="blur"
+      blurDataURL="data:image/jpeg;base64,..."
+    /&gt;
+  );
+}</code>
+            </div>
+            
+            <h3><span class="emoji">📋</span> Propiedades importantes de Image</h3>
+            <ul>
+                <li><strong><code>src</code></strong> - Ruta de la imagen (puede ser URL externa)</li>
+                <li><strong><code>alt</code></strong> - Texto alternativo (obligatorio para accesibilidad)</li>
+                <li><strong><code>width</code> y <code>height</code></strong> - Dimensiones obligatorias (previenen Layout Shift)</li>
+                <li><strong><code>priority</code></strong> - Si es <code>true</code>, carga la imagen antes que otras (útil para imágenes "above the fold")</li>
+                <li><strong><code>placeholder</code></strong> - Puede ser <code>"blur"</code> o <code>"empty"</code> para mostrar algo mientras carga</li>
+                <li><strong><code>quality</code></strong> - Calidad de la imagen (1-100), por defecto 75</li>
+                <li><strong><code>fill</code></strong> - Alterna a <code>true</code> si quieres que ocupe un contenedor padre</li>
+            </ul>
+            
+            <h3><span class="emoji">⚠️</span> Cuándo usar cada uno</h3>
+            <div class="info-box">
+                <strong>Usa &lt;Image&gt; de Next.js cuando:</strong>
+                <ul style="margin-top: 10px;">
+                    <li>Necesitas optimización automática</li>
+                    <li>La imagen aparece en múltiples páginas</li>
+                    <li>Quieres mejorar el Core Web Vitals (LCP, CLS)</li>
+                    <li>Trabajas con imágenes en formatos antiguos (JPG, PNG)</li>
+                </ul>
+            </div>
+            
+            <div class="warning-box">
+                <strong>Puedes usar &lt;img&gt; cuando:</strong>
+                <ul style="margin-top: 10px;">
+                    <li>Necesitas un SVG (no necesita optimización)</li>
+                    <li>Es una imagen dinámica generada en tiempo real</li>
+                    <li>Requieres máxima flexibilidad sin restricciones de Next.js</li>
+                </ul>
+            </div>
+            
+            <div class="success-box">
+                <strong>Recomendación:</strong> Prefiere siempre <code>&lt;Image&gt;</code> en Next.js. Es mejor para el rendimiento y está optimizado automáticamente. Solo usa <code>&lt;img&gt;</code> cuando tengas una razón específica.
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 6 -->
+        <h2>6. Enrutado Basado en el Sistema de Archivos (File-based Routing)</h2>
+        
+        <div class="section">
+            <h3>¿Qué es el file-based routing?</h3>
+            <p>Next.js utiliza un sistema de enrutado automático basado en la estructura de carpetas y archivos dentro de la carpeta <code>app</code>. No necesitas configurar rutas manualmente como en otros frameworks (Express, etc.). La carpeta define la ruta URL.</p>
+            
+            <div class="info-box">
+                <strong>Regla de oro:</strong> Cada carpeta en <code>app</code> se convierte en un segmento de la ruta URL, y los archivos <code>page.tsx</code> son los que renderizan la página.
+            </div>
+            
+            <h3><span class="emoji">📁</span> Estructura de carpetas = Rutas URL</h3>
+            <div class="code-block">
+<code>app/
+├── page.tsx                    ➜ GET /
+├── about/
+│   └── page.tsx               ➜ GET /about
+├── products/
+│   └── page.tsx               ➜ GET /products
+│   └── [id]/
+│       └── page.tsx           ➜ GET /products/:id (dinámico)
+└── dashboard/
+    ├── layout.tsx             ➜ Layout específico para /dashboard y sus hijos
+    ├── page.tsx               ➜ GET /dashboard
+    ├── invoices/
+    │   ├── page.tsx           ➜ GET /dashboard/invoices
+    │   └── [id]/
+    │       └── page.tsx       ➜ GET /dashboard/invoices/:id
+    └── customers/
+        └── page.tsx           ➜ GET /dashboard/customers</code>
+            </div>
+            
+            <h3><span class="emoji">🎯</span> Ejemplo práctico: Ruta /dashboard</h3>
+            
+            <h4>1. Crear la estructura de carpetas:</h4>
+            <div class="code-block">
+<code>app/
+└── dashboard/
+    ├── layout.tsx       (opcional: layout específico del dashboard)
+    └── page.tsx         (la página que se renderiza en /dashboard)</code>
+            </div>
+            
+            <h4>2. Contenido de app/dashboard/page.tsx:</h4>
+            <div class="code-block">
+<code>import { Card } from '@/app/ui/dashboard/cards';
+import { LatestInvoices } from '@/app/ui/dashboard/latest-invoices';
+
+export default function DashboardPage() {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Dashboard&lt;/h1&gt;
+      &lt;div className="grid grid-cols-4 gap-4"&gt;
+        &lt;Card title="Total Revenue" value="$45,231" /&gt;
+        &lt;Card title="Pending Invoices" value="12" /&gt;
+        &lt;Card title="Total Customers" value="348" /&gt;
+      &lt;/div&gt;
+      &lt;LatestInvoices /&gt;
+    &lt;/main&gt;
+  );
+}</code>
+            </div>
+            
+            <h4>3. Acceder a la página:</h4>
+            <div class="code-block">
+<code>// URL en el navegador:
+http://localhost:3000/dashboard
+
+// Desde el código (con Link de Next.js):
+import Link from 'next/link';
+
+export default function Nav() {
+  return (
+    &lt;nav&gt;
+      &lt;Link href="/dashboard"&gt;
+        Dashboard
+      &lt;/Link&gt;
+    &lt;/nav&gt;
+  );
+}</code>
+            </div>
+            
+            <h3><span class="emoji">📂</span> Convenciones especiales en Next.js</h3>
+            <table>
+                <tr>
+                    <th>Archivo</th>
+                    <th>Propósito</th>
+                    <th>Ejemplo</th>
+                </tr>
+                <tr>
+                    <td><strong>page.tsx</strong></td>
+                    <td>La página principal de la ruta</td>
+                    <td><code>app/dashboard/page.tsx</code> ➜ /dashboard</td>
+                </tr>
+                <tr>
+                    <td><strong>layout.tsx</strong></td>
+                    <td>Layout compartido para esa ruta y sus hijas</td>
+                    <td><code>app/dashboard/layout.tsx</code> envuelve /dashboard y subcarpetas</td>
+                </tr>
+                <tr>
+                    <td><strong>[id]</strong></td>
+                    <td>Segmento dinámico (parámetro de ruta)</td>
+                    <td><code>app/products/[id]/page.tsx</code> ➜ /products/123</td>
+                </tr>
+                <tr>
+                    <td><strong>[...slug]</strong></td>
+                    <td>Segmento dinámico que captura múltiples niveles</td>
+                    <td><code>app/docs/[...slug]/page.tsx</code> ➜ /docs/guides/intro</td>
+                </tr>
+                <tr>
+                    <td><strong>route.ts</strong></td>
+                    <td>Endpoint de API REST</td>
+                    <td><code>app/api/users/route.ts</code> ➜ POST /api/users</td>
+                </tr>
+            </table>
+            
+            <h3><span class="emoji">🏗️</span> Estructura típica de un proyecto</h3>
+            <div class="code-block">
+<code>app/
+├── layout.tsx                  (Layout raíz - envuelve toda la app)
+├── page.tsx                    (Página home: /)
+├── dashboard/
+│   ├── layout.tsx             (Layout del dashboard)
+│   ├── page.tsx               (/dashboard)
+│   ├── invoices/
+│   │   ├── page.tsx           (/dashboard/invoices)
+│   │   ├── [id]/
+│   │   │   └── page.tsx       (/dashboard/invoices/123)
+│   │   └── create/
+│   │       └── page.tsx       (/dashboard/invoices/create)
+│   └── customers/
+│       ├── page.tsx           (/dashboard/customers)
+│       └── [id]/
+│           └── page.tsx       (/dashboard/customers/456)
+├── login/
+│   └── page.tsx               (/login)
+├── api/
+│   ├── users/
+│   │   └── route.ts           (GET/POST /api/users)
+│   └── invoices/
+│       └── [id]/
+│           └── route.ts       (GET/PUT /api/invoices/123)
+└── ui/
+    └── (componentes compartidos, no generan rutas)</code>
+            </div>
+            
+            <h3><span class="emoji">✨</span> Ventajas del file-based routing</h3>
+            <ul>
+                <li><strong>Intuitivo:</strong> La estructura de carpetas refleja directamente las rutas</li>
+                <li><strong>Escalable:</strong> Fácil agregar nuevas páginas solo creando carpetas</li>
+                <li><strong>Sin configuración:</strong> No necesitas archivos de configuración de rutas</li>
+                <li><strong>Colocación de archivos:</strong> Puedes poner CSS modules, componentes cerca de la página</li>
+                <li><strong>Layouts anidados:</strong> Cada carpeta puede tener su propio layout</li>
+            </ul>
+            
+            <h3 class="subsection">6.1 - Subrutas: Truco para crearlas rápidamente</h3>
+            <p>Una subruta es una ruta anidada dentro de otra. Por ejemplo, <code>/dashboard/customers</code> es una subruta de <code>/dashboard</code>. Aquí viene un truco muy útil:</p>
+            
+            <div class="info-box">
+                <strong>¿Sabías este truco de VS Code?</strong> En VS Code, puedes crear un archivo con una ruta que no existe aún. El editor creará automáticamente todas las carpetas intermedias. Por ejemplo, si haces clic derecho en la carpeta <code>app/dashboard</code> y eliges "New File", puedes escribir:
+                <br><br>
+                <code style="background: #f5f5f5; padding: 4px 8px; border-radius: 3px; color: #333;">customers/page.tsx</code>
+                <br><br>
+                VS Code creará automáticamente la carpeta <code>customers</code> y dentro el archivo <code>page.tsx</code>, ¡sin necesidad de crearlas manualmente!
+            </div>
+            
+            <h4>Ejemplo: Crear /dashboard/customers</h4>
+            <div class="code-block">
+<code>app/
+└── dashboard/
+    ├── page.tsx           (/dashboard)
+    └── customers/
+        └── page.tsx       (/dashboard/customers)  ← NUEVA SUBRUTA</code>
+            </div>
+            
+            <p className="mt-4"><strong>Cómo usar el truco:</strong></p>
+            <ol>
+                <li>Haz clic derecho en la carpeta donde quieres crear el archivo (ej: <code>app/dashboard</code>)</li>
+                <li>Selecciona "New File"</li>
+                <li>Escribe la ruta completa: <code>customers/page.tsx</code></li>
+                <li>Presiona Enter</li>
+                <li>VS Code crea automáticamente la carpeta y el archivo</li>
+            </ol>
+            
+            <div class="warning-box">
+                <strong>Funciona también para rutas más profundas:</strong>
+                <br>
+                <code style="background: #fff3e0; padding: 4px 8px; border-radius: 3px; color: #333;">customers/[id]/edit/page.tsx</code>
+                <br>
+                VS Code crea todas las carpetas intermedias automáticamente.
+            </div>
+            
+            <div class="success-box">
+                <strong>Pro tip:</strong> Usa la carpeta <code>(grupo)</code> con paréntesis para organizar rutas sin afectar la URL. Ejemplo: <code>app/(auth)/login/page.tsx</code> sigue siendo <code>/login</code> pero está organizado bajo "auth".
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION - LAYOUTS EN RUTAS ANIDADAS -->
+        <h2><span class="emoji">🎨</span> Layouts en Rutas Anidadas</h2>
+        
+        <div class="section">
+            <h3>Concepto:</h3>
+            <p>En Next.js, cada carpeta de ruta puede tener su propio archivo <code>layout.tsx</code>. Este layout se aplicará a todos los componentes dentro de esa carpeta y sus subcarpetas.</p>
+            
+            <h3>Estructura de ejemplo:</h3>
+            <div class="code-block">
+<code>app/
+├── layout.tsx           (Layout raíz - se aplica a toda la app)
+├── page.tsx            (Página principal)
+└── dashboard/
+    ├── layout.tsx      (Layout del dashboard - se aplica solo a rutas dentro de /dashboard)
+    ├── page.tsx        (Página del dashboard)
+    ├── invoices/
+    │   ├── page.tsx    (Usa el layout de /dashboard)
+    │   └── [id]/
+    │       └── page.tsx (Usa el layout de /dashboard)
+    └── customers/
+        └── page.tsx    (Usa el layout de /dashboard)</code>
+            </div>
+            
+            <h3><span class="emoji">✅</span> ¿Cómo funciona?</h3>
+            <p>El layout de una ruta se aplica a <strong>todas las subrutas</strong> dentro de esa carpeta:</p>
+            <ul>
+                <li>El <code>layout.tsx</code> envuelve el contenido de <code>page.tsx</code></li>
+                <li>Los layouts se <strong>anidan</strong> según la estructura de carpetas</li>
+                <li>Cada layout puede tener su propio diseño, estilos y componentes</li>
+                <li>La URL no se ve afectada por los layouts</li>
+            </ul>
+            
+            <h3>Ejemplo práctico - Dashboard con sidebar:</h3>
+            <div class="code-block">
+<code>// app/dashboard/layout.tsx
+import SideNav from '@/app/ui/dashboard/sidenav';
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    &lt;div className="flex h-screen"&gt;
+      &lt;div className="w-64"&gt;
+        &lt;SideNav /&gt;
+      &lt;/div&gt;
+      &lt;div className="flex-grow"&gt;
+        {/* Aquí van todas las páginas dentro de /dashboard */}
+        {children}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</code>
+            </div>
+            
+            <h3><span class="emoji">📊</span> Jerarquía de layouts:</h3>
+            <p>Cuando accedes a <code>/dashboard/invoices</code>:</p>
+            <ol>
+                <li>Se renderiza el <code>layout.tsx</code> raíz (de <code>app/</code>)</li>
+                <li>Dentro de él, se renderiza el <code>layout.tsx</code> del dashboard (de <code>app/dashboard/</code>)</li>
+                <li>Dentro de ese, se renderiza el <code>page.tsx</code> de invoices</li>
+            </ol>
+            
+            <h3><span class="emoji">💡</span> Casos de uso:</h3>
+            <ul>
+                <li><strong>Dashboard:</strong> Sidebar + contenido principal</li>
+                <li><strong>Blog:</strong> Barra lateral con categorías + artículos</li>
+                <li><strong>Autenticación:</strong> Layout especial solo para rutas protegidas</li>
+                <li><strong>Admin Panel:</strong> Layout diferente al sitio público</li>
+            </ul>
+            
+            <div class="success-box">
+                <strong>Pro tip:</strong> Los layouts son muy útiles para mantener UI consistente en un grupo de rutas, como un sidebar que debe aparecer en todas las páginas del dashboard, pero no en otras secciones.
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 7 - NAVEGACIÓN POR LA WEB -->
+        <h2>7. Navegación por la Web</h2>
+        
+        <div class="section">
+            <h3><span class="emoji">⚠️</span> El problema actual:</h3>
+            <p>Hasta ahora, cada vez que navegamos a una nueva página (por ejemplo, haciendo clic en un enlace), <strong>la página completa se recarga</strong>. Esto sucede porque estamos usando etiquetas HTML tradicionales <code>&lt;a&gt;</code> que causan una recarga completa del servidor.</p>
+            
+            <h3>¿Qué pasa cuando navegas con un <code>&lt;a&gt;</code> tradicional?</h3>
+            <div class="code-block">
+<code>&lt;a href="/dashboard/invoices"&gt;Ver Facturas&lt;/a&gt;
+
+// El navegador:
+// 1. Envía una solicitud HTTP al servidor
+// 2. El servidor renderiza la página completa
+// 3. El navegador descarga todo (HTML, CSS, JavaScript)
+// 4. La página se recarga completamente ⟷️ Parpadeo, pérdida de scroll, etc.</code>
+            </div>
+            
+            <h3><span class="emoji">💡</span> La solución en Next.js: Componente <code>Link</code></h3>
+            <p>Next.js proporciona el componente <code>&lt;Link&gt;</code> que implementa <strong>navegación del lado del cliente (Client-side Navigation)</strong>:</p>
+            
+            <div class="code-block">
+<code>import Link from 'next/link';
+
+export default function NavLinks() {
+  return (
+    &lt;nav&gt;
+      &lt;Link href="/dashboard/invoices"&gt;
+        Ver Facturas
+      &lt;/Link&gt;
+    &lt;/nav&gt;
+  );
+}</code>
+            </div>
+            
+            <h3><span class="emoji">✅</span> Beneficios de usar <code>&lt;Link&gt;</code>:</h3>
+            <ul>
+                <li><strong>Sin recarga completa:</strong> Solo se actualiza el contenido que cambió</li>
+                <li><strong>Más rápido:</strong> No descarga CSS/JavaScript innecesarios</li>
+                <li><strong>Mejor UX:</strong> La página no parpadea, se conserva el scroll, animaciones suaves</li>
+                <li><strong>Pre-fetching:</strong> Next.js precarga las páginas automáticamente</li>
+                <li><strong>Preserva estado:</strong> Los componentes mantienen su estado durante la navegación</li>
+            </ul>
+            
+            <div class="success-box">
+                <strong>Regla importante:</strong> Siempre usa <code>&lt;Link&gt;</code> de Next.js en lugar de <code>&lt;a&gt;</code> para enlaces internos. Solo usa <code>&lt;a&gt;</code> para enlaces externos.
+            </div>
+            
+            <h3>Comparativa:</h3>
+            <table>
+                <tr>
+                    <th>Aspecto</th>
+                    <th>&lt;a&gt; tradicional</th>
+                    <th>&lt;Link&gt; de Next.js</th>
+                </tr>
+                <tr>
+                    <td><strong>Recarga de página</strong></td>
+                    <td>✅ Sí, completa</td>
+                    <td>❌ No, solo contenido</td>
+                </tr>
+                <tr>
+                    <td><strong>Velocidad</strong></td>
+                    <td>❌ Lenta</td>
+                    <td>✅ Rápida</td>
+                </tr>
+                <tr>
+                    <td><strong>Parpadeo</strong></td>
+                    <td>✅ Sí</td>
+                    <td>❌ No</td>
+                </tr>
+                <tr>
+                    <td><strong>Preserva estado</strong></td>
+                    <td>❌ Se pierde</td>
+                    <td>✅ Se mantiene</td>
+                </tr>
+                <tr>
+                    <td><strong>Pre-fetching</strong></td>
+                    <td>❌ No</td>
+                    <td>✅ Automático</td>
+                </tr>
+            </table>
+            
+            <h3><span class="emoji">🔧</span> Implementación en nuestro proyecto:</h3>
+            <p>Se ha actualizado el componente <code>NavLinks</code> (<span class="location">app/ui/dashboard/nav-links.tsx</span>) para usar <code>&lt;Link&gt;</code> de Next.js en lugar de etiquetas <code>&lt;a&gt;</code> tradicionales.</p>
+            
+            <h4>Cambio realizado:</h4>
+            <div class="code-block">
+<code>// ❌ Antes (etiquetas &lt;a&gt; - recargaban la página completa)
+&lt;a href={link.href}&gt;
+  {link.name}
+&lt;/a&gt;
+
+// ✅ Ahora (componente Link de Next.js - navegación del lado del cliente)
+import Link from 'next/link';
+
+&lt;Link href={link.href}&gt;
+  {link.name}
+&lt;/Link&gt;</code>
+            </div>
+            
+            <p><strong>Resultado:</strong> Cuando ahora haces clic en los enlaces del navegador (Home, Invoices, Customers), la página NO se recarga completamente. Solo el contenido relevante se actualiza, ofreciendo una experiencia más rápida y fluida.</p>
+            
+            <div class="warning-box">
+                <strong>Nota:</strong> El componente <code>&lt;Link&gt;</code> de Next.js es diferente al componente <code>&lt;Link&gt;</code> de React Router. Asegúrate de importarlo de <code>'next/link'</code>.
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 8 - HOOKS -->
+        <h2><span class="emoji">🎣</span> 8. Hooks</h2>
+        
+        <div class="section">
+            <h3>usePathname</h3>
+            <p><code>usePathname</code> es un Hook de Next.js que devuelve la ruta actual (pathname) de la página en la que te encuentras.</p>
+            
+            <h3><span class="emoji">❓</span> ¿Qué es el pathname?</h3>
+            <p>El pathname es la parte de la URL que viene después del dominio. Por ejemplo:</p>
+            <div class="code-block">
+<code>https://ejemplo.com/dashboard/invoices
+                                 ↑
+                           pathname
+                          /dashboard/invoices</code>
+            </div>
+            
+            <h3><span class="emoji">💡</span> Casos de uso:</h3>
+            <ul>
+                <li>Destacar el enlace activo en el navegador</li>
+                <li>Mostrar/ocultar componentes según la ruta actual</li>
+                <li>Aplicar estilos diferentes según dónde estés</li>
+            </ul>
+            
+            <h3><span class="emoji">📦</span> ¿De dónde se importa?</h3>
+            <p>Se importa desde <code>'next/navigation'</code>:</p>
+            <div class="code-block">
+<code>import { usePathname } from 'next/navigation';</code>
+            </div>
+            
+            <h3><span class="emoji">📝</span> Ejemplo práctico:</h3>
+            <div class="code-block">
+<code>import { usePathname } from 'next/navigation';
+
+export default function NavLinks() {
+  const pathname = usePathname();
+
+  return (
+    &lt;nav&gt;
+      &lt;a 
+        href="/dashboard" 
+        className={pathname === '/dashboard' ? 'active' : ''}
+      &gt;
+        Home
+      &lt;/a&gt;
+      &lt;a 
+        href="/dashboard/invoices"
+        className={pathname === '/dashboard/invoices' ? 'active' : ''}
+      &gt;
+        Invoices
+      &lt;/a&gt;
+    &lt;/nav&gt;
+  );
+}</code>
+            </div>
+            
+            <p><strong>Lo que ocurre:</strong> El link que coincida con la ruta actual recibirá la clase <code>active</code> para destacarse visualmente.</p>
+            
+            <h3><span class="emoji">⚠️</span> Error: "This React Hook only works in a Client Component"</h3>
+            <p>Cuando usas <code>usePathname</code> en un componente, probablemente recibirás este error:</p>
+            <div class="warning-box" style="background: #fff3cd; border: 1px solid #ffc107;">
+                <strong>Error:</strong> You're importing a component that needs <code>usePathname</code>. This React Hook only works in a Client Component. To fix, mark the file (or its parent) with the <code>"use client"</code> directive.
+            </div>
+            
+            <h3><span class="emoji">❓</span> ¿Por qué sucede?</h3>
+            <p>En Next.js 13+, por defecto todos los componentes son <strong>Server Components</strong> (se ejecutan en el servidor). Los Hooks como <code>usePathname</code> necesitan acceso al navegador del cliente para funcionar, por lo que solo pueden usarse en <strong>Client Components</strong> (se ejecutan en el navegador).</p>
+            
+            <h3><span class="emoji">🖥️</span> ¿Qué significa "ejecutarse en el servidor"?</h3>
+            <p>Cuando un componente se ejecuta en el servidor, significa que:</p>
+            <ul>
+                <li><strong>El código corre en el servidor:</strong> Toda la lógica del componente se ejecuta en el servidor web (en donde está alojada tu app), NO en el navegador del usuario</li>
+                <li><strong>Se convierte a HTML:</strong> El componente React se procesa/renderiza y se convierte en HTML puro</li>
+                <li><strong>Se envía al navegador:</strong> El HTML resultante se envía al navegador del usuario</li>
+                <li><strong>No interactúa con el cliente:</strong> El componente no tiene acceso a información del navegador (como la URL actual, clicks, etc.)</li>
+            </ul>
+            
+            <h3>Flujo de un Server Component:</h3>
+            <div class="code-block">
+<code>Usuario hace request
+        ↓
+Servidor ejecuta el componente React
+        ↓
+Servidor genera HTML
+        ↓
+HTML se envía al navegador
+        ↓
+Usuario ve la página renderizada</code>
+            </div>
+            
+            <h3>Flujo de un Client Component:</h3>
+            <div class="code-block">
+<code>Usuario hace request
+        ↓
+Servidor envía HTML + JavaScript
+        ↓
+Navegador descarga el JavaScript
+        ↓
+JavaScript se ejecuta EN EL NAVEGADOR
+        ↓
+El componente se renderiza en el navegador
+        ↓
+Usuario interactúa con el componente (clicks, hover, etc.)
+        ↓
+JavaScript responde a las interacciones</code>
+            </div>
+            
+            <div class="warning-box">
+                <strong>Importante:</strong> Los Hooks como <code>usePathname()</code> necesitan información del navegador (la URL actual, por ejemplo). Un Server Component no tiene acceso a esa información porque se ejecuta en el servidor, no en el navegador. Por eso necesitas marcar el componente como Client Component con <code>'use client'</code>.
+            </div>
+            
+            <h3><span class="emoji">✅</span> La solución: "use client"</h3>
+            <p>Debes marcar el archivo con la directiva <code>"use client"</code> al inicio del archivo. Esto le indica a Next.js que este componente debe renderizarse en el cliente:</p>
+            <div class="code-block">
+<code>'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { UserGroupIcon, HomeIcon } from '@heroicons/react/24/outline';
+
+export default function NavLinks() {
+  const pathname = usePathname();
+  // ... resto del código
+}</code>
+            </div>
+            
+            <h3><span class="emoji">📌</span> Server Components vs Client Components:</h3>
+            <table>
+                <tr>
+                    <th>Característica</th>
+                    <th>Server Component</th>
+                    <th>Client Component</th>
+                </tr>
+                <tr>
+                    <td><strong>Renderiza en</strong></td>
+                    <td>Servidor</td>
+                    <td>Navegador del cliente</td>
+                </tr>
+                <tr>
+                    <td><strong>Hooks (useState, useEffect, usePathname)</strong></td>
+                    <td>❌ No permitidos</td>
+                    <td>✅ Permitidos</td>
+                </tr>
+                <tr>
+                    <td><strong>Acceso a datos privados</strong></td>
+                    <td>✅ Seguro</td>
+                    <td>❌ Expuesto al cliente</td>
+                </tr>
+                <tr>
+                    <td><strong>Tamaño del bundle</strong></td>
+                    <td>✅ Más pequeño</td>
+                    <td>❌ Más grande</td>
+                </tr>
+                <tr>
+                    <td><strong>Directiva necesaria</strong></td>
+                    <td>Ninguna (por defecto)</td>
+                    <td>'use client' al inicio</td>
+                </tr>
+            </table>
+            
+            <div class="success-box">
+                <strong>Consejo:</strong> Usa Server Components siempre que sea posible (son más eficientes). Solo usa Client Components cuando necesites Hooks o interactividad del lado del cliente.
+            </div>
+            
+            <h3><span class="emoji">🎨</span> Visualización del usePathname en acción:</h3>
+            <p>Cuando navegas por el dashboard, el elemento del menú que corresponde a la ruta actual se destaca automáticamente:</p>
+            
+            <div style="display: flex; gap: 20px; margin: 20px 0; flex-wrap: wrap;">
+                <!-- Menú antes -->
+                <div style="flex: 1; min-width: 250px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px;">
+                    <h4 style="margin: 0 0 10px 0; font-size: 12px; color: #6b7280; text-transform: uppercase;">Menú sin usar usePathname (todos iguales):</h4>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="padding: 10px; background: #f3f4f6; border-radius: 6px; cursor: pointer; font-size: 14px;">🏠 Home</div>
+                        <div style="padding: 10px; background: #f3f4f6; border-radius: 6px; cursor: pointer; font-size: 14px;">📄 Invoices</div>
+                        <div style="padding: 10px; background: #f3f4f6; border-radius: 6px; cursor: pointer; font-size: 14px;">👥 Customers</div>
+                    </div>
+                </div>
+                
+                <!-- Menú después -->
+                <div style="flex: 1; min-width: 250px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px;">
+                    <h4 style="margin: 0 0 10px 0; font-size: 12px; color: #16a34a; text-transform: uppercase;">✅ Menú con usePathname (destacado activo):</h4>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="padding: 10px; background: #2563eb; color: white; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">🏠 Home</div>
+                        <div style="padding: 10px; background: #f3f4f6; border-radius: 6px; cursor: pointer; font-size: 14px;">📄 Invoices</div>
+                        <div style="padding: 10px; background: #f3f4f6; border-radius: 6px; cursor: pointer; font-size: 14px;">👥 Customers</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 12px; color: #666;">← El elemento activo se destaca en azul</p>
+                </div>
+            </div>
+            
+            <p><strong>¿Cómo funciona?</strong> El Hook <code>usePathname()</code> obtiene la URL actual del navegador (ej: <code>/dashboard</code>), y cuando coincide con el <code>href</code> de un link, ese link recibe estilos especiales para destacarse.</p>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 9 - CODE SPLITTING -->
+        <h2><span class="emoji">📦</span> 9. Code Splitting</h2>
+        
+        <div class="section">
+            <h3>¿Qué es Code Splitting?</h3>
+            <p>Code Splitting es una técnica en la que el código de tu aplicación se divide en múltiples archivos más pequeños (chunks), en lugar de enviar todo el código en un único archivo grande. Cada chunk se carga solo cuando es necesario.</p>
+            
+            <h3><span class="emoji">🎯</span> ¿Por qué es importante?</h3>
+            <p>Si toda tu aplicación estuviera en un único archivo JavaScript gigante:</p>
+            <ul>
+                <li><strong>Descarga lenta:</strong> El navegador tendría que descargar TODO el código, incluso las partes que no necesita</li>
+                <li><strong>Peor rendimiento:</strong> Cuanto más código, más tiempo para procesar y renderizar</li>
+                <li><strong>Mayor consumo de datos:</strong> Los usuarios descargan código innecesario</li>
+            </ul>
+            
+            <h3><span class="emoji">✅</span> Beneficios del Code Splitting:</h3>
+            <ul>
+                <li><strong>Descarga inicial más pequeña:</strong> Solo se descarga el código necesario para la página actual</li>
+                <li><strong>Carga más rápida:</strong> Menos código = carga más rápida</li>
+                <li><strong>Mejor rendimiento:</strong> El navegador puede procesar el código más rápido</li>
+                <li><strong>Menor uso de datos:</strong> Los usuarios solo descargan lo que necesitan</li>
+            </ul>
+            
+            <h3><span class="emoji">🔧</span> Cómo Next.js lo hace automáticamente:</h3>
+            <p>Next.js ya hace Code Splitting automáticamente:</p>
+            <ol>
+                <li><strong>Por ruta:</strong> Cada página (ej: <code>/dashboard</code>, <code>/dashboard/invoices</code>) es un chunk separado</li>
+                <li><strong>Por componente:</strong> Los componentes se pueden dividir en chunks más pequeños</li>
+                <li><strong>Lazy Loading:</strong> Los componentes se cargan solo cuando se necesitan</li>
+            </ol>
+            
+            <h3>Ejemplo práctico:</h3>
+            <div class="code-block">
+<code>// Sin Code Splitting (todo en un archivo):
+// bundle.js (500KB)
+  - Código de /dashboard
+  - Código de /dashboard/invoices
+  - Código de /dashboard/customers
+  - Componentes del dashboard
+  - Utilidades
+  - Librerías externas
+  
+// Con Code Splitting (varios archivos):
+// main.js (50KB) - código común de todas las páginas
+// dashboard.js (80KB) - código específico de /dashboard
+// invoices.js (90KB) - código específico de /dashboard/invoices
+// customers.js (85KB) - código específico de /dashboard/customers</code>
+            </div>
+            
+            <h3><span class="emoji">📊</span> Cómo funciona la carga:</h3>
+            <div class="code-block">
+<code>Usuario accede a /dashboard
+        ↓
+Se descarga main.js + dashboard.js
+        ↓
+Usuario navega a /dashboard/invoices
+        ↓
+Se descarga invoices.js (rest ya estaba cargado)
+        ↓
+Usuario navega a /dashboard/customers
+        ↓
+Se descarga customers.js</code>
+            </div>
+            
+            <div class="success-box">
+                <strong>Ventaja de Next.js:</strong> La navegación entre rutas usa Client-side Navigation (que vimos antes), por lo que los chunks se cargan de forma inteligente sin recargar la página completa.
+            </div>
+            
+            <h3><span class="emoji">💡</span> En nuestro proyecto:</h3>
+            <p>Cuando usamos <code>&lt;Link&gt;</code> para navegar entre <code>/dashboard</code>, <code>/dashboard/invoices</code> y <code>/dashboard/customers</code>, Next.js automáticamente:</p>
+            <ol>
+                <li>Descarga solo el código necesario para esa página</li>
+                <li>Precarga el código de las páginas relacionadas (al hacer hover en un link)</li>
+                <li>Renderiza la página sin recargar completamente</li>
+            </ol>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 10 - CREAR BASE DE DATOS -->
+        <h2><span class="emoji">🗄️</span> 10. Crear Base de Datos en Vercel</h2>
+        
+        <div class="section">
+            <h3><span class="emoji">❓</span> ¿Por qué necesitamos una base de datos?</h3>
+            <p>Una base de datos permite almacenar, organizar y recuperar datos de manera persistente. En nuestro caso, necesitamos almacenar información sobre facturas (invoices) y clientes. A diferencia de los datos ficticios que hemos usado hasta ahora, una base de datos real permite guardar información que persiste entre sesiones.</p>
+            
+            <h3><span class="emoji">🔗</span> ¿Qué es Vercel Storage?</h3>
+            <p>Vercel Storage es el servicio de almacenamiento en la nube de Vercel que permite usar bases de datos directamente integradas con tu aplicación. Ofrece varias opciones:</p>
+            <ul>
+                <li><strong>Postgres Serverless:</strong> Base de datos SQL relacional</li>
+                <li><strong>Redis:</strong> Base de datos en memoria para caching</li>
+                <li><strong>Blob Storage:</strong> Almacenamiento de archivos</li>
+            </ul>
+            
+            <h3><span class="emoji">📚</span> ¿Qué es Neon?</h3>
+            <p>Neon es un proveedor de Postgres Serverless. Ofrece una base de datos PostgreSQL completamente administrada sin necesidad de mantenimiento del servidor. Es ideal para aplicaciones de Next.js porque:</p>
+            <ul>
+                <li><strong>Escalable:</strong> Se ajusta automáticamente según la carga</li>
+                <li><strong>Seguro:</strong> Gestiona automáticamente copias de seguridad y actualizaciones</li>
+                <li><strong>Rápido:</strong> Infraestructura optimizada con baja latencia</li>
+                <li><strong>Gratuito hasta cierto límite:</strong> Perfecto para proyectos pequeños y aprendizaje</li>
+            </ul>
+            
+            <h3><span class="emoji">🚀</span> Pasos para crear la base de datos:</h3>
+            
+            <h4>1. Acceder a Vercel Storage</h4>
+            <div class="code-block">
+<code>Ir a tu proyecto en Vercel
+    ↓
+Dashboard → Tu Proyecto
+    ↓
+Menú lateral → Pestaña "Storage"
+    ↓
+Botón "+ Create Database" / "Nueva Base de Datos"</code>
+            </div>
+            
+            <h4>2. Seleccionar Postgres Serverless</h4>
+            <p>Vercel te mostrará varias opciones de bases de datos. Debes seleccionar <strong>"Postgres Serverless"</strong> que es el tipo de base de datos relacional.</p>
+            
+            <div class="info-box">
+                <strong>¿Por qué Postgres?</strong> PostgreSQL es una base de datos relacional muy poderosa y es el estándar en la industria. Es perfecto para aplicaciones que necesitan tablas relac ionadas con datos normalizados.
+            </div>
+            
+            <h4>3. Seleccionar el proveedor: Neon</h4>
+            <p>Una vez seleccionado Postgres, Vercel te pedirá que elijas un proveedor. Las opciones típicas son:</p>
+            <ul>
+                <li><strong>Neon</strong> (recomendado) - Muy popular, buena relación precio/rendimiento</li>
+                <li>PlanetScale - Otra alternativa</li>
+                <li>Otros proveedores según disponibilidad</li>
+            </ul>
+            <p>Selecciona <strong>Neon</strong> como proveedor.</p>
+            
+            <h4>4. Elegir la región: Frankfurt</h4>
+            <p>Neon te pedirá que selecciones una región geográfica donde se alojará la base de datos. Las regiones disponibles suelen incluir:</p>
+            <div class="code-block">
+<code>Estados Unidos (us-east-1, us-west-1)
+Europa (eu-west-1, eu-central-1)
+Asía (ap-southeast-1, ap-northeast-1)
+etc.</code>
+            </div>
+            
+            <div class="warning-box">
+                <strong>Importante:</strong> Debes seleccionar <strong>Frankfurt (eu-central-1)</strong> porque es la región más cercana a tu ubicación. Una región cercana reduce la latencia (tiempo de respuesta) entre tu aplicación y la base de datos.
+            </div>
+            
+            <h3><span class="emoji">💡</span> ¿Qué es la latencia?</h3>
+            <p>La latencia es el tiempo que tarda una solicitud desde tu aplicación hasta la base de datos y la respuesta de vuelta. Si el servidor está lejos geográficamente, la latencia será mayor, haciendo que las consultas sean más lentas. Frankfurt es la región más cercana a Europa, por lo que garantiza la menor latencia para usuarios europeos.</p>
+            
+            <h4>5. Nombrar la base de datos</h4>
+            <p>En el último paso, Neon/Vercel te pedirá un nombre para tu base de datos. Este es un nombre descriptivo (no afecta a la funcionalidad).</p>
+            
+            <div class="code-block">
+<code>Nombre sugerido: create-invoices
+(También podrían ser: my-invoices, invoicing-app, dashboard-db, etc.)</code>
+            </div>
+            
+            <p>En este caso, hemos elegido <strong>create-invoices</strong> porque refleja que es una aplicación para crear y gestionar facturas.</p>
+            
+            <h4>6. Confirmar y crear</h4>
+            <p>Una vez completados los pasos anteriores, haz clic en el botón de confirmación (a menudo llamado "Create", "Crear", "Connect", etc.). Vercel procedará a:</p>
+            <ol>
+                <li>Comunicarse con Neon</li>
+                <li>Crear una nueva instancia de Postgres en la región Frankfurt</li>
+                <li>Configurar las credenciales de conexión automáticamente</li>
+                <li>Mostrar las variables de entorno necesarias</li>
+            </ol>
+            
+            <h3><span class="emoji">📋</span> Lo que obtendrás después de crear la BD:</h3>
+            <p>Una vez creada, Vercel te mostrará información importante:</p>
+            <ul>
+                <li><strong>Connection String:</strong> La cadena de conexión (contiene todas las credenciales)</li>
+                <li><strong>Host:</strong> Servidor de la BD</li>
+                <li><strong>Database:</strong> Nombre de la BD</li>
+                <li><strong>User:</strong> Usuario para conectarse</li>
+                <li><strong>Password:</strong> Contraseña</li>
+                <li><strong>Variables de entorno:</strong> .env.local automáticamente configurado</li>
+            </ul>
+            
+            <div class="success-box">
+                <strong>Vercel hace todo automáticamente:</strong> Las variables de entorno se agregan automáticamente a tu proyecto. NO tienes que copiar/pegar manualmente las credenciales, Vercel se encarga de todo.
+            </div>
+            
+            <h3><span class="emoji">🔐</span> Seguridad:</h3>
+            <ul>
+                <li><strong>Connection String:</strong> Nunca la compartas públicamente</li>
+                <li><strong>Variables de entorno:</strong> Se guardan en .env.local (NO se versionan en Git)</li>
+                <li><strong>Password:</strong> Neon genera una contraseña fuerte automáticamente</li>
+                <li><strong>Conexiones SSL:</strong> Las conexiones a la BD van cifradas</li>
+            </ul>
+            
+            <h3><span class="emoji">🎯</span> Próximos pasos después de crear la BD:</h3>
+            <p>Una vez creada la base de datos, necesitarás:</p>
+            <ol>
+                <li><strong>Instalar un cliente de Postgres:</strong> Para conectarte desde tu aplicación (como <code>pg</code> o <code>prisma</code>)</li>
+                <li><strong>Crear tablas:</strong> Definir la estructura (facturas, clientes, etc.)</li>
+                <li><strong>Crear un script de seed:</strong> Llenar la BD con datos de prueba</li>
+                <li><strong>Crear funciones para consultar:</strong> Funciones en tu aplicación para obtener/guardar datos</li>
+            </ol>
+            
+            <div class="info-box">
+                <strong>En los siguientes temas veremos:</strong> Cómo configurar el cliente de Postgres, crear tablas, seed de datos y construir funciones para interactuar con la base de datos desde tu aplicación Next.js.
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 10.1 - COPIAR VARIABLES DE ENTORNO -->
+        <h2><span class="emoji">🔑</span> 10.1 Copiar Variables de Entorno desde Vercel</h2>
+        
+        <div class="section">
+            <h3>¿Qué son las variables de entorno?</h3>
+            <p>Las variables de entorno son configuraciones sensibles (como contraseñas, URLs de servidor, claves API) que se almacenan fuera del código. No deben estar en el repositorio Git por razones de seguridad.</p>
+            
+            <h3><span class="emoji">📁</span> .env vs .env.local - ¿Cuál es la diferencia?</h3>
+            <p>Next.js utiliza un sistema de archivos de configuración con prioridad. Es <strong>muy importante</strong> entender la diferencia:</p>
+            
+            <table>
+                <tr>
+                    <th>Archivo</th>
+                    <th>.env</th>
+                    <th>.env.local</th>
+                </tr>
+                <tr>
+                    <td><strong>Propósito</strong></td>
+                    <td>Variables por defecto/ejemplo</td>
+                    <td>Variables locales (reales/secretas)</td>
+                </tr>
+                <tr>
+                    <td><strong>Se versionan en Git</strong></td>
+                    <td>❌ No (está en .gitignore)</td>
+                    <td>❌ No (está en .gitignore)</td>
+                </tr>
+                <tr>
+                    <td><strong>Visiblidad</strong></td>
+                    <td>👥 Pensado como template/ejemplo</td>
+                    <td>🔒 Privado (solo tú lo ves localmente)</td>
+                </tr>
+                <tr>
+                    <td><strong>Valores típicos</strong></td>
+                    <td>Placeholders/ejemplos ficticios</td>
+                    <td>Credenciales reales de tu BD</td>
+                </tr>
+                <tr>
+                    <td><strong>Uso común</strong></td>
+                    <td>Documentación/referencia local</td>
+                    <td>Tus credenciales auténticas</td>
+                </tr>
+            </table>
+            
+            <div class="info-box">
+                <strong>Nota importante:</strong> Ambos archivos (.env y .env.local) están listados en <code>.gitignore</code>, así que ninguno se versiona en Git por seguridad. Pega las variables de Vercel en el archivo que uses (<code>.env</code> o <code>.env.local</code>), da igual.
+            </div>
+            
+            <h3><span class="emoji">📖</span> Pasos para copiar las variables desde Vercel:</h3>
+            
+            <h4>1. Ir a la sección Storage en Vercel</h4>
+            <div class="code-block">
+<code>Tu proyecto en Vercel
+    ↓
+Pestaña "Storage"
+    ↓
+Selecciona tu base de datos (create-invoices)
+    ↓
+Se abrirá la página de detalles de la BD</code>
+            </div>
+            
+            <h4>2. Buscar el botón ".env.local"</h4>
+            <p>En la página de detalles de la BD, verás un botón o pestaña llamada <strong>".env.local"</strong> o <strong>"Variables"</strong>. Este botón contiene todas las variables de entorno necesarias para conectar a la base de datos.</p>
+            
+            <h4>3. Copiar el snippet completo</h4>
+            <p>Haz clic en el botón (generalmente dice "Copy" o tiene un icono de copiar). Vercel copiará al portapapeles un snippet con TODAS las variables necesarias:</p>
+            
+            <div class="code-block">
+<code>DATABASE_URL=postgresql://[usuario]:[contraseña]@[host]-pooler.[región].[proveedor].neon.tech/[db]?sslmode=require
+
+DATABASE_URL_UNPOOLED=postgresql://[usuario]:[contraseña]@[host].[región].[proveedor].neon.tech/[db]?sslmode=require
+
+PGHOST=[host]-pooler.[región].[proveedor].neon.tech
+PGHOST_UNPOOLED=[host].[región].[proveedor].neon.tech
+PGUSER=[usuario]
+PGDATABASE=[db]
+PGPASSWORD=[contraseña]
+
+POSTGRES_URL=postgresql://[usuario]:[contraseña]@[host]-pooler.[región].[proveedor].neon.tech/[db]?sslmode=require
+POSTGRES_URL_NON_POOLING=postgresql://[usuario]:[contraseña]@[host].[región].[proveedor].neon.tech/[db]?sslmode=require
+POSTGRES_USER=[usuario]
+POSTGRES_HOST=[host]-pooler.[región].[proveedor].neon.tech
+POSTGRES_PASSWORD=[contraseña]
+POSTGRES_DATABASE=[db]
+POSTGRES_URL_NO_SSL=postgresql://[usuario]:[contraseña]@[host]-pooler.[región].[proveedor].neon.tech/[db]
+POSTGRES_PRISMA_URL=postgresql://[usuario]:[contraseña]@[host]-pooler.[región].[proveedor].neon.tech/[db]?connect_timeout=15&sslmode=require</code>
+            </div>
+            
+            <div class="warning-box">
+                <strong>⚠️ IMPORTANTE:</strong> Los valores que ves arriba son genéricos/placeholders. El snippet real de Vercel contendrá tus credenciales auténticas (usuario, contraseña, host, etc.). <strong>Nunca compartas estos valores reales públicamente.</strong>
+            </div>
+            
+            <h3><span class="emoji">📝</span> ¿Qué significan estas variables?</h3>
+            <table>
+                <tr>
+                    <th>Variable</th>
+                    <th>Significado</th>
+                    <th>Cuándo usarla</th>
+                </tr>
+                <tr>
+                    <td><strong>DATABASE_URL</strong></td>
+                    <td>Cadena de conexión completa con pooling</td>
+                    <td>✅ Recomendado para aplicaciones web</td>
+                </tr>
+                <tr>
+                    <td><strong>DATABASE_URL_UNPOOLED</strong></td>
+                    <td>Cadena de conexión SIN pooling</td>
+                    <td>Para conexiones de larga duración</td>
+                </tr>
+                <tr>
+                    <td><strong>POSTGRES_URL / POSTGRES_PRISMA_URL</strong></td>
+                    <td>Alternativas de conexión</td>
+                    <td>Si usas Prisma ORM</td>
+                </tr>
+                <tr>
+                    <td><strong>PGHOST, PGUSER, PGPASSWORD, PGDATABASE</strong></td>
+                    <td>Componentes individuales de la conexión</td>
+                    <td>Si necesitas construir tu propia cadena</td>
+                </tr>
+            </table>
+            
+            <h3><span class="emoji">💡</span> ¿Qué es "pooling"?</h3>
+            <p>Pooling es una técnica para reutilizar conexiones a la base de datos en lugar de crear una nueva para cada solicitud. Es más eficiente y es lo que recomendamos usar (DATABASE_URL con pooler).</p>
+            
+            <h4>4. Pegar en tu archivo .env.local</h4>
+            <p>Abre el archivo <code>.env.local</code> en tu proyecto (en la raíz del proyecto Next.js) y pega el contenido que copiaste:</p>
+            
+            <div class="code-block">
+<code>📁 Tu proyecto
+  ├── .env.local              ← Pega aquí las variables
+  ├── .gitignore
+  ├── app/
+  ├── package.json
+  └── tsconfig.json</code>
+            </div>
+            
+            <h4>Instrucciones paso a paso:</h4>
+            <ol>
+                <li>En VS Code, abre el archivo <code>.env.local</code> en la raíz de tu proyecto</li>
+                <li>Coloca el cursor al final del archivo</li>
+                <li>Pega (Ctrl+V o Cmd+V) el contenido que copiaste de Vercel</li>
+                <li>Guarda el archivo (Ctrl+S o Cmd+S)</li>
+            </ol>
+            
+            <h3><span class="emoji">⚡</span> Alternativa: Descargar variables automáticamente con Vercel CLI</h3>
+            <p>En lugar de copiar/pegar manualmente, puedes usar los comandos de Vercel CLI para descargar las variables automáticamente:</p>
+            
+            <h4>Paso 1: Instalar Vercel CLI (si no la tienes)</h4>
+            <div class="code-block">
+<code>npm install -g vercel</code>
+            </div>
+            
+            <h4>Paso 2: Vincular tu proyecto local con Vercel</h4>
+            <div class="code-block">
+<code>vercel link</code>
+            </div>
+            <p>Este comando vincula tu proyecto local con el proyecto en Vercel. Si es la primera vez, te pedirá que inicies sesión y selecciones qué proyecto vincular.</p>
+            
+            <h4>Paso 3: Descargar las variables de entorno</h4>
+            <div class="code-block">
+<code>vercel env pull</code>
+            </div>
+            <p>Este comando descarga TODAS las variables de entorno de Vercel (incluyendo las de la BD) y crea automáticamente un archivo <code>.env.local</code> en tu proyecto.</p>
+            
+            <div class="success-box">
+                <strong>¡Listo!</strong> Vercel habrá creado el <code>.env.local</code> con todas las variables. No necesitas copiar/pegar nada manualmente.
+            </div>
+            
+            <div class="info-box">
+                <strong>Ventaja:</strong> Si cambias las variables en Vercel Dashboard, solo tienes que volver a ejecutar <code>vercel env pull</code> para sincronizar localmente.
+            </div>
+            
+            <h3><span class="emoji">⚠️</span> Si el archivo .env.local no existe:</h3>
+            <p>Si no existe el archivo <code>.env.local</code>, debes crearlo:</p>
+            <ol>
+                <li>Haz clic derecho en la carpeta raíz del proyecto en VS Code</li>
+                <li>Selecciona "New File"</li>
+                <li>Escribe <code>.env.local</code></li>
+                <li>Presiona Enter</li>
+                <li>Pega el contenido de Vercel</li>
+            </ol>
+            
+            <h3><span class="emoji">📦</span> Instalar dependencia para conectar a la BD:</h3>
+            <p>Para conectar a la base de datos desde tu aplicación, necesitas instalar una dependencia. Tienes dos opciones:</p>
+            
+            <h4>Opción 1: @neondatabase/serverless (recomendado actualmente)</h4>
+            <div class="code-block">
+<code>npm install @neondatabase/serverless</code>
+            </div>
+            <p>Esta es la opción actual recomendada por Neon. Instálala si Vercel Marketplace te ofrece esta opción en el quickstart.</p>
+            
+            <h4>Opción 2: @vercel/postgres (deprecado, pero sigue funcionando)</h4>
+            <div class="code-block">
+<code>npm install @vercel/postgres</code>
+            </div>
+            <p>Esta es la opción del curso (de hace unos años). Está marcada como deprecada, pero sigue siendo funcional. Si el curso la usa, puedes instalarla sin problema.</p>
+            
+            <div class="info-box">
+                <strong>¿Cuál elegir?</strong> Si tu curso enseña <code>@vercel/postgres</code>, úsalo. Si prefieres la opción más actual, usa <code>@neondatabase/serverless</code>. Ambas funcionan con Neon a través de Vercel.
+            </div>
+            
+            <h3><span class="emoji">✅</span> Verificar que funciona:</h3>
+            <p>Para verificar que las variables de entorno se cargaron correctamente, puedes crear un pequeño script en la carpeta <code>app/</code>:</p>
+            
+            <div class="code-block">
+<code>// app/test-env.ts
+console.log('DATABASE_URL:', process.env.DATABASE_URL ? '✅ Conectado' : '❌ No conectado');
+
+// Si ves "✅ Conectado" en la consola, significa que Next.js cargó correctamente las variables</code>
+            </div>
+            
+            <h3><span class="emoji">🔒</span> Consideraciones de seguridad:</h3>
+            <ul>
+                <li><strong>Nunca compartas tu .env.local:</strong> Contiene tus credenciales reales</li>
+                <li><strong>Añade .env.local a .gitignore:</strong> Asegúrate de que NO se versioné en Git</li>
+                <li><strong>Las variables están disponibles en Node.js:</strong> En el servidor (SSR, API routes, server components)</li>
+                <li><strong>Las variables NO están en el cliente:</strong> El navegador no tiene acceso a <code>process.env</code> (a menos que uses NEXT_PUBLIC_*)</li>
+                <li><strong>Si cambias las credenciales:</strong> Debes actualizar .env.local localmente y también en Vercel</li>
+            </ul>
+            
+            <div class="success-box">
+                <strong>Próximo paso:</strong> Una vez tengas las variables de entorno configuradas, podrás conectar a la base de datos desde tu aplicación Next.js usando librerías como <code>pg</code> (cliente de Postgres) o <code>Prisma</code> (ORM).
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 10.2 - COMANDO SEED -->
+        <h2><span class="emoji">🌱</span> 10.2 Ejecutar el Script Seed para Llenar la BD</h2>
+        
+        <div class="section">
+            <h3>¿Qué es un seed?</h3>
+            <p>Un seed es un script que llena tu base de datos con datos iniciales de prueba. Es útil para tener datos listos mientras desarrollas tu aplicación sin tener que crear todo manualmente.</p>
+            
+            <h3><span class="emoji">🏗️</span> Cómo funciona el seed en este proyecto</h3>
+            <p>El seed está implementado como un <strong>endpoint HTTP</strong> (ruta de Next.js), no como un script CLI. Esto significa que se ejecuta visitando una URL en tu navegador, no mediante un comando en terminal.</p>
+            
+            <div class="info-box">
+                <strong>Diferencia importante:</strong> En algunos cursos antiguos, el seed era un archivo ejecutable independiente (<code>.scripts/seed.js</code>). En este proyecto (Next.js moderno), el seed es una <strong>API route</strong> ubicada en <code>app/seed/route.ts</code> con un manejador HTTP GET().
+            </div>
+            
+            <h3><span class="emoji">📂</span> Ubicación del seed</h3>
+            <p>El archivo que contiene el seed está en:</p>
+            <div class="code-block">
+<code>📁 Tu proyecto
+  ├── app/
+  │   ├── seed/
+  │   │   └── route.ts          ← Aquí está el seed
+  │   ├── layout.tsx
+  │   └── page.tsx
+  └── ...</code>
+            </div>
+            
+            <h3><span class="emoji">🔍</span> Estructura del archivo route.ts (con explicación)</h3>
+            <div class="code-block">
+<code>// 1️⃣ IMPORTACIONES
+import postgres from 'postgres';
+
+// 2️⃣ CONEXIÓN A LA BD
+const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+// ↳ Se conecta a Neon usando la URL del .env
+
+// 3️⃣ FUNCIONES INDIVIDUALES (una para cada tabla)
+async function seedUsers() {
+  // Crea tabla users e inserta datos
+}
+
+async function seedInvoices() {
+  // Crea tabla invoices e inserta datos
+}
+
+async function seedCustomers() {
+  // Crea tabla customers e inserta datos
+}
+
+async function seedRevenue() {
+  // Crea tabla revenue e inserta datos
+}
+
+// 4️⃣ MANEJADOR HTTP GET (el que se ejecuta cuando visitas /seed)
+export async function GET() {
+  try {
+    // Crear extensión uuid-ossp una sola vez
+    await sql`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`;
+    
+    // Ejecutar todos los seeds en orden
+    const result = await sql.begin((sql) => [
+      seedUsers(),
+      seedCustomers(),
+      seedInvoices(),
+      seedRevenue(),
+    ]);
+
+    // Retornar respuesta exitosa
+    return Response.json({ message: 'Database seeded successfully' });
+  } catch (error) {
+    // Si hay error, retorna el error en JSON
+    return Response.json({ error }, { status: 500 });
+  }
+}</code>
+            </div>
+            
+            <h3><span class="emoji">📌</span> ¿Qué hace cada parte?</h3>
+            <table>
+                <tr>
+                    <th>Sección</th>
+                    <th>Propósito</th>
+                </tr>
+                <tr>
+                    <td><strong>Importaciones</strong></td>
+                    <td>Trae el cliente de Postgres para conectar a la BD</td>
+                </tr>
+                <tr>
+                    <td><strong>Conexión (sql)</strong></td>
+                    <td>Establece la conexión a Neon usando POSTGRES_URL del .env</td>
+                </tr>
+                <tr>
+                    <td><strong>Funciones seed*</strong></td>
+                    <td>Cada una crea su tabla y llena con datos de prueba</td>
+                </tr>
+                <tr>
+                    <td><strong>GET()</strong></td>
+                    <td>Es el punto de entrada HTTP. Se ejecuta cuando visitas /seed</td>
+                </tr>
+                <tr>
+                    <td><strong>CREATE EXTENSION</strong></td>
+                    <td>Crea la extensión uuid-ossp (para generar UUIDs únicos)</td>
+                </tr>
+                <tr>
+                    <td><strong>sql.begin()</strong></td>
+                    <td>Ejecuta todas las funciones en una transacción (todo o nada)</td>
+                </tr>
+                <tr>
+                    <td><strong>Response.json()</strong></td>
+                    <td>Retorna el resultado como JSON al navegador</td>
+                </tr>
+            </table>
+            
+            <h3><span class="emoji">🚀</span> Pasos para ejecutar el seed</h3>
+            
+            <h4>Paso 1: Inicia el servidor de desarrollo</h4>
+            <div class="code-block">
+<code>npm run dev</code>
+            </div>
+            <p>Esto inicia Next.js en modo desarrollo (normalmente en <code>http://localhost:3000</code>).</p>
+            
+            <h4>Paso 2: Abre el navegador y visita el endpoint del seed</h4>
+            <div class="code-block">
+<code>http://localhost:3000/seed</code>
+            </div>
+            <p>Simplemente escribe esto en la barra de direcciones de tu navegador. El servidor Next.js ruteará esta solicitud al manejador GET() en <code>route.ts</code>.</p>
+            
+            <h4>Paso 3: Verifica la respuesta</h4>
+            <p>Si todo funciona correctamente, verás en el navegador:</p>
+            <div class="code-block">
+<code>{"message":"Database seeded successfully"}</code>
+            </div>
+            
+            <div class="success-box">
+                <strong>¡Listo!</strong> Tu base de datos está ahora llena de datos de prueba.
+            </div>
+            
+            <h3><span class="emoji">⚠️</span> Posible error: "uuid-ossp already exists"</h3>
+            <p>Si ves un error como este:</p>
+            <div class="code-block">
+<code>{"error": { "code": "23505", "detail": "Key (extname)=(uuid-ossp) already exists" }}</code>
+            </div>
+            
+            <p><strong>Causa:</strong> La extensión <code>uuid-ossp</code> se está intentando crear múltiples veces (una en cada función de seed).</p>
+            
+            <p><strong>Solución:</strong> La extensión debe crearse <strong>solo una vez</strong> en el manejador GET(), no en cada función individual. El código correcto (que ya está en tu proyecto) es:</p>
+            <div class="code-block">
+<code>export async function GET() {
+  try {
+    <mark style="background-color: #c8e6c9; padding: 0 4px;">await sql`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`;  // ← Una sola vez aquí</mark>
+    
+    const result = await sql.begin((sql) => [
+      seedUsers(),      // No crea la extensión
+      seedInvoices(),   // No crea la extensión
+      seedCustomers(),  // No crea la extensión
+      seedRevenue(),    // No crea la extensión
+    ]);
+    
+    return Response.json({ message: 'Database seeded successfully' });
+  } catch (error) {
+    return Response.json({ error }, { status: 500 });
+  }
+}</code>
+            </div>
+            
+            <p>Si ya ejecutaste el seed una vez y ves este error al intentar ejecutarlo de nuevo, es porque la extensión ya existe en la BD (esto es normal). Puedes ignorar este error o simplemente no ejecutar el seed otra vez.</p>
+            
+            <h3><span class="emoji">📊</span> ¿Qué tablas se crearon?</h3>
+            <p>Cuando ejecutaste el seed visitando <code>http://localhost:3000/seed</code>, se crearon automáticamente <strong>4 tablas</strong> en tu BD de Neon. Puedes verlas en el panel de Neon:</p>
+            
+            <h4>Cómo verlas en Neon:</h4>
+            <ol>
+                <li>Ve a <strong>Vercel Dashboard</strong> → tu proyecto</li>
+                <li>Haz clic en <strong>Storage</strong> → selecciona tu BD <code>create-invoices</code></li>
+                <li>Haz clic en la pestaña <strong>"Tables"</strong></li>
+                <li>Deberías ver: <code>users</code>, <code>customers</code>, <code>invoices</code>, <code>revenue</code></li>
+            </ol>
+            
+            <h3><span class="emoji">📦</span> ¿De dónde vienen los datos?</h3>
+            <p>Los datos de seed vienen de un archivo compilado en tu proyecto:</p>
+            <div class="code-block">
+<code>app/lib/placeholder-data.ts
+    ├── const users = [...]          ← 1 usuario
+    ├── const customers = [...]      ← 6 clientes
+    ├── const invoices = [...]       ← 8 facturas
+    └── const revenue = [...]        ← 12 meses de ingresos</code>
+            </div>
+            
+            <p>Este archivo contiene arrays de datos en JavaScript. El seed (<code>app/seed/route.ts</code>) lee estos datos y los inserta en la BD:</p>
+            
+            <div class="code-block">
+<code>// app/seed/route.ts
+
+import { users, customers, invoices, revenue } from '../lib/placeholder-data';
+
+async function seedUsers() {
+  // Itera sobre el array 'users' e inserta cada uno en la BD
+  users.map(user => {
+    sql`INSERT INTO users (...) VALUES (...)`
+  })
+}
+
+async function seedCustomers() {
+  // Itera sobre el array 'customers' e inserta cada uno en la BD
+  customers.map(customer => {
+    sql`INSERT INTO customers (...) VALUES (...)`
+  })
+}</code>
+            </div>
+            
+            <h3><span class="emoji">🗂️</span> Estructura de las 4 tablas</h3>
+            
+            <h4>1️⃣ Tabla: <strong>users</strong></h4>
+            <p>Almacena información de usuarios del sistema (credenciales de login).</p>
+            <table>
+                <tr>
+                    <th>Columna</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                </tr>
+                <tr>
+                    <td><code>id</code></td>
+                    <td>UUID (PK)</td>
+                    <td>Identificador único del usuario (generado automáticamente)</td>
+                </tr>
+                <tr>
+                    <td><code>name</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>Nombre del usuario</td>
+                </tr>
+                <tr>
+                    <td><code>email</code></td>
+                    <td>TEXT (UNIQUE)</td>
+                    <td>Email único del usuario (no puede repetirse)</td>
+                </tr>
+                <tr>
+                    <td><code>password</code></td>
+                    <td>TEXT</td>
+                    <td>Contraseña encriptada con bcrypt</td>
+                </tr>
+            </table>
+            <p><strong>Datos en la tabla:</strong> 1 usuario de ejemplo</p>
+            
+            <h4>2️⃣ Tabla: <strong>customers</strong></h4>
+            <p>Almacena la información de los clientes/empresas.</p>
+            <table>
+                <tr>
+                    <th>Columna</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                </tr>
+                <tr>
+                    <td><code>id</code></td>
+                    <td>UUID (PK)</td>
+                    <td>Identificador único del cliente</td>
+                </tr>
+                <tr>
+                    <td><code>name</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>Nombre del cliente/empresa</td>
+                </tr>
+                <tr>
+                    <td><code>email</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>Email del cliente</td>
+                </tr>
+                <tr>
+                    <td><code>image_url</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>URL del avatar/logo del cliente</td>
+                </tr>
+            </table>
+            <p><strong>Datos en la tabla:</strong> 6 clientes de ejemplo (Evil Rabbit, Delba de Oliveira, Lee Robinson, Michael Novotny, Amy Burns, Balazs Orban)</p>
+            
+            <h4>3️⃣ Tabla: <strong>invoices</strong></h4>
+            <p>Almacena las facturas. Cada factura está <strong>vinculada a un cliente</strong> mediante <code>customer_id</code>.</p>
+            <table>
+                <tr>
+                    <th>Columna</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                </tr>
+                <tr>
+                    <td><code>id</code></td>
+                    <td>UUID (PK)</td>
+                    <td>Identificador único de la factura</td>
+                </tr>
+                <tr>
+                    <td><code>customer_id</code></td>
+                    <td>UUID (FK)</td>
+                    <td><strong>Clave foránea:</strong> Vincula la factura a un cliente en la tabla <code>customers</code></td>
+                </tr>
+                <tr>
+                    <td><code>amount</code></td>
+                    <td>INT</td>
+                    <td>Cantidad en centavos (ej: 1579500 = $15.795)</td>
+                </tr>
+                <tr>
+                    <td><code>status</code></td>
+                    <td>VARCHAR(255)</td>
+                    <td>Estado de la factura: <code>pending</code>, <code>paid</code>, o <code>overdue</code></td>
+                </tr>
+                <tr>
+                    <td><code>date</code></td>
+                    <td>DATE</td>
+                    <td>Fecha de la factura (formato YYYY-MM-DD)</td>
+                </tr>
+            </table>
+            <p><strong>Datos en la tabla:</strong> 8 facturas de ejemplo, vinculadas a diferentes clientes</p>
+            
+            <h4>4️⃣ Tabla: <strong>revenue</strong></h4>
+            <p>Almacena ingresos mensuales agregados (usada para gráficos de dashboard).</p>
+            <table>
+                <tr>
+                    <th>Columna</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                </tr>
+                <tr>
+                    <td><code>month</code></td>
+                    <td>VARCHAR(4) (PK)</td>
+                    <td>Mes en formato YYYY-MM (ej: "2023-01")</td>
+                </tr>
+                <tr>
+                    <td><code>revenue</code></td>
+                    <td>INT</td>
+                    <td>Ingresos totales para ese mes en centavos</td>
+                </tr>
+            </table>
+            <p><strong>Datos en la tabla:</strong> 12 meses de datos de ingresos de ejemplo</p>
+            
+            <h3><span class="emoji">🔗</span> Relaciones entre tablas</h3>
+            <p>Las tablas están relacionadas de la siguiente manera:</p>
+            <div class="code-block">
+<code>customers
+    ↓ (1 a muchos)
+invoices    (cada factura pertenece a UN cliente)
+    ↓
+    customer_id (clave foránea que apunta a customers.id)
+
+Ejemplo:
+Customer "Evil Rabbit" (id = d6e15727...)
+    └─→ Invoice 1 (customer_id = d6e15727...)
+    └─→ Invoice 2 (customer_id = d6e15727...)
+    └─→ Invoice 3 (customer_id = d6e15727...)</code>
+            </div>
+            
+            <h3><span class="emoji">✅</span> Cómo verificar que el seed funcionó</h3>
+            
+            <p><strong>Nota importante:</strong> Para ver los datos en tu aplicación desde <code>http://localhost:3000/dashboard</code>, necesitas implementar el fetching de datos (que se explica en el apartado 10.4). De momento, puedes verificar que el seed funcionó consultando la base de datos directamente.</p>
+            
+            <h4>Opción 1: Consultar la BD directamente en Neon</h4>
+            <p>Ve a tu consola de Neon en Vercel Storage y ejecuta SQL para verificar:</p>
+            <div class="code-block">
+<code>-- En la consola de Neon
+SELECT COUNT(*) FROM users;
+SELECT COUNT(*) FROM customers;
+SELECT COUNT(*) FROM invoices;
+SELECT COUNT(*) FROM revenue;</code>
+            </div>
+            <p>Deberías ver números > 0 si el seed funcionó.</p>
+            
+            <h4>Opción 2: Usar una herramienta como DBeaver o pgAdmin</h4>
+            <p>Conecta a tu BD usando las credenciales del archivo <code>.env</code> y verifica las tablas y datos directamente.</p>
+            
+            <h3><span class="emoji">📋</span> ¿Por qué no hay comando "npm run seed"?</h3>
+            <p>Algunos desarrolladores esperan un comando <code>npm run seed</code> en la terminal (como los bancos de datos tradicionales). Sin embargo, <strong>este proyecto NO tiene ese comando</strong>, y es intencional.</p>
+            
+            <p><strong>Razón:</strong> El seed está implementado como un <strong>endpoint HTTP</strong> (ruta de Next.js), no como un script ejecutable independiente.</p>
+            
+            <div class="info-box">
+                ¿Por qué? Porque:
+                <ul style="margin-top: 10px;">
+                    <li>El archivo <code>app/seed/route.ts</code> es una ruta de Next.js que necesita el servidor corriendo</li>
+                    <li>Las funciones de seed importan desde <code>placeholder-data.ts</code>, que es parte del proyecto Next.js</li>
+                    <li>No se puede ejecutar como un script CLI tradicional (aunque lo teníamos configurado, no funcionaba correctamente)</li>
+                </ul>
+            </div>
+            
+            <p><strong>La forma correcta es siempre:</strong> Visitar <code>http://localhost:3000/seed</code> en el navegador (con el servidor corriendo).</p>
+            
+            <p>Si alguna vez necesites un seed CLI tradicional, tendrías que crear un archivo separado en <code>.scripts/seed.ts</code> con acceso directo a la BD, pero la forma actual (por HTTP) es la recomendada en Next.js moderno porque garantiza que todo funcione correctamente.</p>
+            
+            <h3><span class="emoji">🎯</span> Resumen del proceso</h3>
+            <table>
+                <tr>
+                    <th>Paso</th>
+                    <th>Acción</th>
+                    <th>Comando/URL</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Inicia servidor de desarrollo</td>
+                    <td><code>npm run dev</code></td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Abre navegador en endpoint del seed</td>
+                    <td><code>http://localhost:3000/seed</code></td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Verifica respuesta JSON de éxito</td>
+                    <td><code>{"message":"Database seeded successfully"}</code></td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>(Opcional) Verifica datos en dashboard</td>
+                    <td><code>http://localhost:3000/dashboard</code></td>
+                </tr>
+            </table>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 10.3 - SEED EN PRODUCCION -->
+        <h2><span class="emoji">🚀</span> 10.3 El Seed en Producción (Vercel)</h2>
+        
+        <div class="section">
+            <h3>¿Qué ocurre cuando despliegas en Vercel?</h3>
+            
+            <h4>Conexión a la BD - Automática</h4>
+            <p>Una vez que tu proyecto está desplegado en Vercel:</p>
+            <ul>
+                <li>✅ La conexión a Neon funciona automáticamente (usa las variables de <code>Environment Variables</code> de Vercel)</li>
+                <li>✅ Los componentes pueden consultar datos directamente sin hacer nada adicional</li>
+                <li>✅ Las funciones en <code>app/lib/data.ts</code> funcionan en el servidor de Vercel igual que en local</li>
+            </ul>
+            
+            <div class="success-box">
+                <strong>Tl;dr:</strong> Una vez desplegado, la app se conecta a Neon automáticamente. No hay que hacer nada especial.
+            </div>
+            
+            <h3><span class="emoji">📊</span> ¿Necesito ejecutar el seed en producción?</h3>
+            
+            <p>La respuesta depende del contexto:</p>
+            
+            <table>
+                <tr>
+                    <th>Situación</th>
+                    <th>¿Ejecutar seed?</th>
+                    <th>Notas</th>
+                </tr>
+                <tr>
+                    <td><strong>Primero vez (BD vacía)</strong></td>
+                    <td>✅ SÍ, una sola vez</td>
+                    <td>Visita <code>https://tu-app.vercel.app/seed</code> en el navegador</td>
+                </tr>
+                <tr>
+                    <td><strong>Datos ya existen</strong></td>
+                    <td>❌ NO</td>
+                    <td>La BD tiene datos reales, no ejecutes el seed de nuevo</td>
+                </tr>
+                <tr>
+                    <td><strong>Necesitas resetear datos</strong></td>
+                    <td>✅ SÍ (con cuidado)</td>
+                    <td>Ejecutar seed sobrescribirá datos. Ten cuidado en producción.</td>
+                </tr>
+                <tr>
+                    <td><strong>Quieres añadir más datos</strong></td>
+                    <td>❌ NO</td>
+                    <td>Usa una interfaz admin, formulario, o API en lugar del seed</td>
+                </tr>
+            </table>
+            
+            <h3><span class="emoji">🔄</span> Flujo típico de Producción</h3>
+            <div class="code-block">
+<code>1. Despliegas tu app en Vercel
+   └─→ Variables de entorno se sincronizan automáticamente
+   
+2. Visitas https://tu-app.vercel.app/seed UNA VEZ
+   └─→ Se crean las 4 tablas
+   └─→ Se insertan los datos iniciales
+   
+3. La app consulta automáticamente esos datos
+   └─→ Dashboard muestra datos reales
+   └─→ Los componentes usan fetchLatestInvoices(), etc.
+   
+4. Si necesitas nuevos datos:
+   └─→ Usuarios crean facturas desde la interfaz
+   └─→ Datos se guardan en Neon
+   └─→ La app muestra los datos nuevos
+   
+⚠️ Nota: El endpoint /seed sigue existiendo en producción
+          Idealmente debería estar protegido o eliminado</code>
+            </div>
+            
+            <h3><span class="emoji">⚠️</span> Consideraciones de Seguridad</h3>
+            
+            <p>El endpoint <code>/seed</code> en tu código actual es público. En producción, esto es riesgoso:</p>
+            
+            <div class="warning-box" style="background-color: #ffebee; padding: 16px; border-radius: 8px; margin: 16px 0;">
+                <strong>🔴 Problema:</strong> Cualquiera que conozca tu URL puede visitar <code>https://tu-app.vercel.app/seed</code> y ejecutar el seed múltiples veces, sobrescribiendo datos.
+            </div>
+            
+            <h4>Soluciones recomendadas:</h4>
+            
+            <h5>Opción 1: Proteger con autenticación (recomendado)</h5>
+            <p>Añade un middleware que verifique que solo administradores pueden ejecutar el seed:</p>
+            <div class="code-block">
+<code>// app/seed/route.ts
+
+export async function GET() {
+  // Verificar que es un usuario autenticado y es admin
+  const session = await auth();
+  if (!session || session.user.role !== 'admin') {
+    return Response.json(
+      { error: 'Unauthorized' },
+      { status: 401 }
+    );
+  }
+  
+  // ... resto del seed ...
+}</code>
+            </div>
+            
+            <h5>Opción 2: Variable de entorno en secreto</h5>
+            <p>Requiere un token secreto en la petición:</p>
+            <div class="code-block">
+<code>// app/seed/route.ts
+
+export async function GET(request) {
+  const token = request.nextUrl.searchParams.get('token');
+  
+  if (token !== process.env.SEED_SECRET_TOKEN) {
+    return Response.json(
+      { error: 'Unauthorized' },
+      { status: 401 }
+    );
+  }
+  
+  // ... resto del seed ...
+}
+
+// Seria: https://tu-app.vercel.app/seed?token=TU_TOKEN_SECRETO</code>
+            </div>
+            
+            <h5>Opción 3: Eliminar en Producción</h5>
+            <p>Si solo necesitas ejecutar el seed una vez:</p>
+            <div class="code-block">
+<code>// En package.json, script de despliegue:
+{
+  "scripts": {
+    "build": "next build",
+    "postbuild": "rm -f app/seed/route.ts"  // Elimina el seed después de build en prod
+  }
+}
+
+// O usa variables de entorno:
+if (process.env.NODE_ENV === 'development') {
+  export async function GET() { ... }
+}</code>
+            </div>
+            
+            <h3><span class="emoji">✅</span> Resumen - Seed en Producción</h3>
+            <table>
+                <tr>
+                    <th>Aspecto</th>
+                    <th>Desarrollo</th>
+                    <th>Producción</th>
+                </tr>
+                <tr>
+                    <td><strong>Ejecutar seed</strong></td>
+                    <td>Múltiples veces (testing)</td>
+                    <td>Una sola vez al inicio</td>
+                </tr>
+                <tr>
+                    <td><strong>Endpoint público</strong></td>
+                    <td>✅ OK (es local)</td>
+                    <td>⚠️ Riesgoso (proteger o eliminar)</td>
+                </tr>
+                <tr>
+                    <td><strong>Datos actuales</strong></td>
+                    <td>Siempre datos de prueba</td>
+                    <td>Datos reales de usuarios</td>
+                </tr>
+                <tr>
+                    <td><strong>Conexión a Neon</strong></td>
+                    <td>Mediante variables .env local</td>
+                    <td>Mediante variables de Vercel</td>
+                </tr>
+            </table>
+            
+            <div class="info-box">
+                <strong>Para este proyecto (ahora):</strong> No necesitas preocuparte por la seguridad del seed. Es solo un aprendizaje. Cuando hagas proyectos reales, implementa una de las opciones de seguridad mencionadas arriba.
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 10.4 - CONECTAR COMPONENTES CON FETCHING -->
+        <h2><span class="emoji">🔄</span> 10.4 Conectar componentes con el fetching de datos</h2>
+        
+        <div class="section">
+            <h3>Introducción</h3>
+            <p>En este momento, la base de datos está llena de datos y las funciones de query existen en <code>app/lib/data.ts</code> (como <code>fetchLatestInvoices()</code>, <code>fetchCardData()</code>, etc).</p>
+            
+            <p><strong>Sin embargo, los componentes del dashboard aún NO usan estas funciones.</strong> Siguen mostrando datos hardcodeados en lugar de datos reales de la BD.</p>
+            
+            <div class="info-box">
+                <strong>🎯 Lo que haremos ahora:</strong>
+                <p style="margin-top: 10px;">Actualizar los componentes del dashboard para que sean <strong>Server Components</strong> y usen las funciones de query en lugar de datos hardcodeados:</p>
+                <ul style="margin-top: 10px;">
+                    <li><code>app/dashboard/page.tsx</code> - Usar <code>fetchCardData()</code>, <code>fetchLatestInvoices()</code>, etc.</li>
+                    <li><code>app/dashboard/invoices/page.tsx</code> - Usar <code>fetchFilteredInvoices()</code></li>
+                    <li><code>app/dashboard/customers/page.tsx</code> - Usar <code>fetchFilteredCustomers()</code></li>
+                    <li>Otros componentes que necesiten datos de la BD</li>
+                </ul>
+            </div>
+            
+            <p>Cuando hagas esto, los datos reales de Neon se mostrarán automáticamente en lugar de los datos ficticios.</p>
+            
+            <h3><span class="emoji">🤔</span> ¿Qué es un Server Component?</h3>
+            <p>Un <strong>Server Component</strong> es un componente React que se ejecuta <strong>en el servidor</strong> (en Vercel, tu máquina, etc), no en el navegador del usuario.</p>
+            
+            <div class="code-block">
+<code>// Server Component (por defecto en Next.js 13+)
+// Se ejecuta EN EL SERVIDOR
+
+export default async function Dashboard() {
+  const data = await fetchData();  // ← Se ejecuta en el servidor
+  return &lt;div&gt;{data}&lt;/div&gt;;
+}</code>
+            </div>
+            
+            <p><strong>Vs. Client Component (antiguo):</strong></p>
+            
+            <div class="code-block">
+<code>'use client';  // ← Marca que es Client Component
+
+// Se ejecuta EN EL NAVEGADOR
+import { useEffect, useState } from 'react';
+
+export default function Dashboard() {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    // Fetch está en el cliente
+    fetch('/api/dashboard')
+      .then(r => r.json())
+      .then(d => setData(d));  // ← El cliente espera
+  }, []);
+
+  return &lt;div&gt;{data}&lt;/div&gt;;
+}</code>
+            </div>
+            
+            <h3><span class="emoji">🚀</span> ¿Por qué Server Components para Fetching?</h3>
+            
+            <p><strong>El problema de Client-side Fetching (antiguo):</strong></p>
+            
+            <div class="code-block">
+<pre>Cliente (navegador del usuario en el metro con mala conexión)
+    ↓ (request lento)
+Tu servidor
+    ↓ (query a BD)
+Neon BD
+    ↓ (respuesta)
+Tu servidor
+    ↓ (respuesta lenta al cliente)
+Cliente (espera... espera... espera...)</pre>
+            </div>
+            
+            <p><strong>Latencia total: 1000ms+</strong> (muy lento)</p>
+            
+            <p><strong>La solución: Server-side Fetching (Next.js 13+):</strong></p>
+            
+            <div class="code-block">
+<pre>Servidor (Vercel, latencia baja con Neon)
+    ↓ (request rápido a BD)
+Neon BD
+    ↓ (respuesta rápida)
+Servidor (renderiza HTML con datos)
+    ↓ (HTML ya completo)
+Cliente (recibe HTML renderizado)
+    ↓
+Usuario ve contenido INMEDIATAMENTE</pre>
+            </div>
+            
+            <p><strong>Latencia total: 100-200ms</strong> (mucho más rápido)</p>
+            
+            <h3><span class="emoji">📊</span> Comparación: Client vs Server Fetching</h3>
+            
+            <table>
+                <tr>
+                    <th>Aspecto</th>
+                    <th>Client Component (antiguo)</th>
+                    <th>Server Component (moderno)</th>
+                </tr>
+                <tr>
+                    <td><strong>¿Dónde se ejecuta?</strong></td>
+                    <td>🌐 En el navegador del usuario</td>
+                    <td>🖥️ En el servidor (Vercel, etc)</td>
+                </tr>
+                <tr>
+                    <td><strong>Latencia</strong></td>
+                    <td>❌ Alta (usuario con mala conexión sufre)</td>
+                    <td>✅ Baja (servidor a BD es rápido)</td>
+                </tr>
+                <tr>
+                    <td><strong>Waterfall de requests</strong></td>
+                    <td>❌ HTML → JS → Fetch → Datos (3 pasos)</td>
+                    <td>✅ HTML con datos (1 paso)</td>
+                </tr>
+                <tr>
+                    <td><strong>Renderizado inicial</strong></td>
+                    <td>❌ Usuario ve contenido vacío/skeleton</td>
+                    <td>✅ Usuario ve contenido completo</td>
+                </tr>
+                <tr>
+                    <td><strong>Seguridad</strong></td>
+                    <td>⚠️ Datos y lógica visibles en el cliente</td>
+                    <td>✅ Lógica protegida en servidor</td>
+                </tr>
+                <tr>
+                    <td><strong>Archivos JS enviados</strong></td>
+                    <td>❌ Más JS (fetch, estado, efectos)</td>
+                    <td>✅ Menos JS (todo es HTML)</td>
+                </tr>
+            </table>
+            
+            <h3><span class="emoji">🎯</span> Flujo Actual en Este Proyecto</h3>
+            
+            <p><strong>Lo que haremos:</strong></p>
+            <div class="code-block">
+<code>// app/dashboard/page.tsx - SERVER COMPONENT
+import { fetchCardData, fetchLatestInvoices } from '@/app/lib/data';
+
+export default async function DashboardPage() {
+  // El servidor hace las queries directamente
+  const cardData = await fetchCardData();
+  const latestInvoices = await fetchLatestInvoices();
+
+  // El HTML se renderiza CON los datos
+  return (
+    &lt;main&gt;
+      &lt;Cards data={cardData} /&gt;
+      &lt;LatestInvoices invoices={latestInvoices} /&gt;
+    &lt;/main&gt;
+  );
+}
+
+// El navegador recibe:
+&lt;main&gt;
+  &lt;div&gt;Total Customers: 348&lt;/div&gt;
+  &lt;div&gt;[lista de facturas...]&lt;/div&gt;
+&lt;/main&gt;</code>
+            </div>
+            
+            <p><strong>Ventajas en este proyecto:</strong></p>
+            <ul>
+                <li>✅ <strong>Se llama automáticamente</strong> - Las funciones <code>fetchCardData()</code> están en <code>app/lib/data.ts</code></li>
+                <li>✅ <strong>No necesita useState/useEffect</strong> - Es async/await directo</li>
+                <li>✅ <strong>Usuario ve datos inmediatamente</strong> - Sin loading states</li>
+                <li>✅ <strong>Mejor SEO</strong> - El HTML tiene datos para motores de búsqueda</li>
+                <li>✅ <strong>Menos JavaScript</strong> - El bundle es más pequeño</li>
+            </ul>
+            
+            <h3><span class="emoji">⚙️</span> Cómo funciona en este proyecto</h3>
+            
+            <p><strong>Las funciones ya existen en <code>app/lib/data.ts</code>:</strong></p>
+            <div class="code-block">
+<code>// app/lib/data.ts
+
+export async function fetchCardData() {
+  // Conecta a Neon
+  // Hace queries SQL
+  // Retorna datos
+}
+
+export async function fetchLatestInvoices() {
+  // Conecta a Neon
+  // Hace queries SQL JOIN entre tablas
+  // Retorna datos formateados
+}</code>
+            </div>
+            
+            <p><strong>Lo que necesitamos hacer:</strong></p>
+            <ol>
+                <li>Convertir componentes a <strong>async</strong></li>
+                <li>Importar las funciones de <code>app/lib/data.ts</code></li>
+                <li>Hacer <code>await fetchCardData()</code> etc</li>
+                <li>Pasar los datos a subcomponentes que sí son Client Components (si es necesario)</li>
+            </ol>
+            
+            <h3><span class="emoji">📝</span> Resumen de la Arquitectura</h3>
+            
+            <div class="code-block">
+<pre>// Pages son Server Components (por defecto)
+app/dashboard/page.tsx
+    ├─ Hace queries a Neon (async/await)
+    ├─ Renderiza HTML con datos
+    └─ Envía al cliente
+    
+    └─ Subcomponentes pueden ser:
+       ├─ Server Components (otras queries)
+       └── Client Components (interactividad, ej: formularios)
+           └─ Reciben datos como props</pre>
+            </div>
+            
+            <div class="success-box">
+                <strong>En resumen:</strong> El servidor fetcha los datos. El cliente recibe HTML completo. El usuario ve contenido inmediatamente. Todo es más rápido, seguro y eficiente.
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 10.5 - LOADING STATES -->
+        <h2><span class="emoji">⏳</span> 10.5 Loading States con <code>loading.tsx</code></h2>
+        
+        <div class="section">
+            <h3>¿Por qué necesitamos loading states?</h3>
+            <p>Como mencionamos en el apartado sobre Server Components, las queries a la BD pueden tardar unos pocos segundos (el curso De Vercel proporciona código para forzar 3 segundos de tardanza en <code>app/lib/data.ts</code> para propósitos de demostración).</p>
+            
+            <p>Cuando el usuario accede a una página while los datos se están cargando, ¿qué ve? Nada. Una pantalla en blanco.</p>
+            
+            <p>Solución: <strong>Archivos <code>loading.tsx</code></strong></p>
+            
+            <h3>¿Qué es <code>loading.tsx</code>?</h3>
+            <p>En Next.js 13+, si creas un archivo llamado <code>loading.tsx</code> en una carpeta de ruta, <strong>automáticamente</strong> se convierte en un boundary para mostrar mientras se cargan los Server Components de esa página.</p>
+            
+            <p>Es una característica de Next.js llamada <strong>Streaming</strong> - básicamente:</p>
+            
+            <ul>
+                <li>Usuario accede a página <strong>/dashboard</strong></li>
+                <li>Next.js renderiza y muestra <strong>loading.tsx</strong> inmediatamente</li>
+                <li>Mientras tanto, ejecuta los Server Components async (las queries a BD)</li>
+                <li>Cuando los datos llegan, reemplaza el loading por el contenido real</li>
+                <li>Usuario ve un esqueleto/loader temporal, no una pantalla blanca</li>
+            </ul>
+            
+            <h3>¿Cómo crear <code>loading.tsx</code>?</h3>
+            <p>Simplemente crea un archivo en la carpeta de la ruta:</p>
+            
+            <div class="code-block">
+<pre>📁 app/
+  ├── dashboard/
+  │   ├── page.tsx           ← Página principal (async con data)
+  │   ├── loading.tsx        ← ← Skeleton/loader que aparece mientras carga
+  │   ├── invoices/
+  │   │   ├── page.tsx
+  │   │   └── loading.tsx
+  │   └── customers/
+  │       ├── page.tsx
+  │       └── loading.tsx</pre>
+            </div>
+            
+            <h3>Ejemplo: <code>app/dashboard/loading.tsx</code></h3>
+            
+            <div class="code-block">
+<code">export default function DashboardLoading() {
+  return (
+    <main className="p-6">
+      <div className="animate-pulse">
+        <h1 className="h-10 bg-gray-200 rounded mb-6 w-1/3"></h1>
+        
+        {/* Skeleton para las 4 cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="bg-gray-200 rounded-lg h-24"></div>
+          ))}
+        </div>
+        
+        {/* Skeleton para gráfico */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 bg-gray-200 rounded-lg h-64"></div>
+          <div className="bg-gray-200 rounded-lg h-64"></div>
+        </div>
+      </div>
+    </main>
+  );
+}</code>
+            </div>
+            
+            <h3>¿Es una "regla" de Next.js?</h3>
+            <p>Sí, es una característica automática de Next.js 13+. Cuando existe un archivo <code>loading.tsx</code>:</p>
+            
+            <ul>
+                <li>✅ Se aplica automáticamente a la ruta y sus subrutas</li>
+                <li>⚠️ <strong>IMPORTANTE:</strong> Mostrará el skeleton para <strong>TODA la página</strong> si cualquier Server Component tarda en cargar</li>
+                <li>✅ Se reemplaza automáticamente cuando ALL los datos llegan</li>
+                <li>✅ No necesita configuración adicional</li>
+            </ul>
+            
+            <h3>El problema: <code>loading.tsx</code> bloquea toda la página</h3>
+            <p>Supongamos que en <code>app/dashboard/page.tsx</code> hacemos tres fetches:</p>
+            
+            <div class="code-block">
+<code>export default async function DashboardPage() {
+  const cardData = await fetchCardData();      // 1 segundo
+  const latestInvoices = await fetchLatestInvoices();  // 0.5 segundos
+  const revenue = await fetchRevenue();        // 3 segundos ← La más lenta
+  
+  // El usuario espera 3 segundos viendo el skeleton completo
+}</code>
+            </div>
+            
+            <p>El usuario ve <strong>TODO en blanco/skeleton durante 3 segundos</strong>. Aunque los datos de <code>cardData</code> y <code>latestInvoices</code> ya estén listos en 1-2 segundos, no aparecen porque esperamos a <code>revenue</code>.</p>
+            
+            <h3>Solución: Streaming (a través del componente Suspense)</h3>
+            <p>La solución es usar <strong>Streaming</strong> - mostrar contenido parcial mientras el servidor prepara otras partes. Para esto, React proporciona el componente <code>&lt;Suspense&gt;</code>.</p>
+            
+            <p>En la próxima sección (10.6) veremos en detalle cómo implementar Streaming y usar Suspense para una mejor experiencia de usuario.</p>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 10.6 - STREAMING -->
+        <h2><span class="emoji">⚡</span> 10.6 Streaming: Renderizado Progresivo con Suspense</h2>
+        
+        <div class="section">
+            <h3><span class="emoji">⚡</span> Streaming: La Clave de Next.js 13+</h3>
+            
+            <p>Lo que necesitamos es <strong>Streaming</strong> - y es lo que marca la diferencia entre Next.js moderno y el resto:</p>
+            
+            <div class="info-box">
+                <strong>Streaming:</strong> Enviar HTML al navegador de forma progresiva, no todo de una vez. El usuario ve contenido mientras el servidor sigue preparando otras partes.
+            </div>
+            
+            <p><strong>Sin Streaming (antigua forma):</strong></p>
+            <ul>
+                <li>Servidor: espera a que terminen TODOS los fetches (el más lento determina el tiempo total)</li>
+                <li>Servidor: renderiza HTML completo solo después</li>
+                <li>Navegador: recibe HTML cuando TODO está listo</li>
+                <li>Usuario: espera viendo pantalla en blanco ❌</li>
+            </ul>
+            
+            <p><strong>Con Streaming (Next.js 13+):</strong></p>
+            <ul>
+                <li>Servidor: renderiza partes que están listas inmediatamente</li>
+                <li>Servidor: envía ese HTML al navegador INMEDIATAMENTE</li>
+                <li>Usuario: ve contenido parcial de una vez ✅</li>
+                <li>Servidor: sigue preparando <code>&lt;Suspense&gt;</code> fallbacks</li>
+                <li>Cuando cada fetch está listo, reemplaza el skeleton con contenido real</li>
+                <li>Usuario nunca espera viendo nada - siempre hay contenido visible</li>
+            </ul>
+            
+            <h3>Solución: El componente <code>&lt;Suspense&gt;</code> de React</h3>
+            <p>Para implementar Streaming, usa <code>&lt;Suspense&gt;</code> para envolver componentes específicos que tardan:</p>
+            
+            <div class="code-block">
+<code>import { Suspense } from 'react';
+import { fetchCardData, fetchLatestInvoices, fetchRevenue } from '@/app/lib/data';
+import CardWrapper from '@/app/ui/dashboard/cards';
+import LatestInvoices from '@/app/ui/dashboard/latest-invoices';
+import RevenueChart from '@/app/ui/dashboard/revenue-chart';
+
+export default async function DashboardPage() {
+  return (
+    &lt;main className="p-6"&gt;
+      &lt;h1&gt;Dashboard&lt;/h1&gt;
+      
+      {/* Componentes rápidos - se cargan sin Suspense necesario */}
+      &lt;CardWrapper cardData={await fetchCardData()} /&gt;
+      &lt;LatestInvoices latestInvoices={await fetchLatestInvoices()} /&gt;
+      
+      {/* Componente lento - lo wrapeamos con Suspense */}
+      &lt;Suspense fallback={&lt;p&gt;Cargando gráfico...&lt;/p&gt;}&gt;
+        &lt;RevenueChart revenue={await fetchRevenue()} /&gt;
+      &lt;/Suspense&gt;
+    &lt;/main&gt;
+  );
+}</code>
+            </div>
+            
+            <p><strong>Resultado:</strong></p>
+            <ul>
+                <li>Usuario ve el título, cards, e invoices recientes rápidamente (componentes rápidos)</li>
+                <li>Solo el gráfico muestra "Cargando gráfico..." mientras se carga (componente lento)</li>
+                <li>Mejor UX porque el usuario ve contenido parcial inmediatamente, no una pantalla en blanco</li>
+            </ul>
+            
+            <div class="success-box">
+                <strong>Regla:</strong> Si una componente tarda, usa <code>&lt;Suspense&gt;</code> solo alrededor de ella, NO un <code>loading.tsx</code> global.
+            </div>
+            
+            <div class="warning-box" style="background-color: #f3e5f5; padding: 16px; border-radius: 8px; margin: 16px 0;">
+                <strong>Importante:</strong> <code>&lt;Suspense&gt;</code> es un componente de <strong>React</strong>, no de Next.js. Lo usamos en Next.js porque Next.js 13+ tiene soporte completo para Streaming con Server Components.
+            </div>
+            
+            <p><strong>Por eso Next.js es tan rápido:</strong> No porque espere todo, sino porque envía contenido parcial mientras trabaja. Es streaming integrado en la arquitectura.</p>
+            
+            <h3>¿Por qué Streaming no funciona en React tradicional?</h3>
+            
+            <p><code>&lt;Suspense&gt;</code> <strong>existe en React</strong>, pero Streaming (enviar HTML parcial) solo funciona con <strong>Server Components de Next.js</strong>. Aquí está la diferencia:</p>
+            
+            <div class="warning-box" style="background-color: #fff3e0; border-left: 5px solid #ff9800;">
+                <h4 style="margin-top: 0; color: #ff9800;">⚠️ React Tradicional (Renderizado en Cliente)</h4>
+                <p><strong>Flujo:</strong> HTML inicial vacío → Navegador descarga JS → React ejecuta → Suspense pausa</p>
+                <ul>
+                    <li>HTML inicial: solo <code>&lt;div id="root"&gt;&lt;/div&gt;</code> (vacío)</li>
+                    <li>Navegador descarga y ejecuta TODO el JavaScript</li>
+                    <li>SÍ podrías usar Suspense para mostrar "Cargando..." en diferentes componentes</li>
+                    <li>Pero ANTES de eso, el usuario ve <strong>pantalla blanca mientras carga el JS</strong></li>
+                    <li>Solo cuando React renderiza en el navegador, ve los skeletons/fallbacks</li>
+                    <li><strong>Tiempo total: espera de JS + luego carga de datos = malo</strong></li>
+                </ul>
+            </div>
+            
+            <div class="success-box" style="border-left: 5px solid #4caf50;">
+                <h4 style="margin-top: 0; color: #4caf50;">✅ Next.js 13+ (Server Components)</h4>
+                <p><strong>Flujo:</strong> Servidor renderiza componentes → Envía HTML con skeletons → Navegador muestra al instante</p>
+                <ul>
+                    <li>HTML inicial: contiene componentes renderizados + fallbacks de Suspense</li>
+                    <li>Navegador recibe HTML SUSTANCIAL y lo muestra INMEDIATAMENTE</li>
+                    <li>Usuario ve "Cargando gráfico..." en revenue, pero YA VE cards e invoices</li>
+                    <li>Cada componente carga independientemente (CardWrapper → listo, RevenueChart → skeleton, LatestInvoices → listo)</li>
+                    <li>Servidor actualiza el HTML cuando cada Suspense completa</li>
+                    <li><strong>Tiempo total: sin espera inicial + carga progresiva = excelente</strong></li>
+                </ul>
+            </div>
+            
+            <div class="info-box" style="background-color: #e3f2fd; border-left: 5px solid #2196f3;">
+                <h4 style="margin-top: 0; color: #2196f3;">🔑 ¿Podrías hacer lo de Revenue en React?</h4>
+                <p><strong>Respuesta: SÍ, pero con una gran limitación</strong></p>
+                <ul>
+                    <li><strong>En React:</strong> Sí podrías poner Suspense en CardWrapper, RevenueChart, LatestInvoices</li>
+                    <li><strong>PERO:</strong> El usuario vería <strong>pantalla blanca los primeros segundos</strong> (esperando JavaScript)</li>
+                    <li><strong>LUEGO:</strong> Vería los skeletons de RevenueChart mientras se carga, y contenido en CardWrapper/LatestInvoices</li>
+                    <li><strong>Diferencia clave:</strong> En Next.js ves todo al instante. En React esperas JS primero, luego ves lo parcial.</li>
+                </ul>
+                <p><strong>Conclusión:</strong> Next.js da una ventaja tremenda: puedes ver contenido ANTES de descargar JavaScript, no después.</p>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <!-- SECTION 10.7 - FETCHING A NIVEL DE COMPONENTES -->
+        <h2><span class="emoji">🎯</span> 10.7 Fetching de Datos a Nivel de Componente</h2>
+        
+        <div class="section">
+            <p>Hasta ahora hemos visto cómo pasar datos entre componentes usando <strong>props</strong>. Pero en <strong>Next.js 13+ con Server Components</strong>, tenemos algo más poderoso:</p>
+            
+            <div class="info-box">
+                <strong>Cada componente puede hacer su propio fetching de datos.</strong> No hace falta que el componente padre obtenga los datos y se los pase por props. <em>(Solo es posible con Server Components de Next.js, no en React vanilla)</em>
+            </div>
+            
+            <h3>Ejemplo: Antes (pasando props)</h3>
+            
+            <div class="code-block">
+<code><strong style="color: #1e88e5; font-size: 1.1em;">📄 PÁGINA PRINCIPAL: app/dashboard/page.tsx</strong>
+export default async function DashboardPage() {
+  const revenue = await fetchRevenue();  // ← El padre fetcha
+  
+  return (
+    &lt;Suspense fallback={&lt;RevenueChartSkeleton /&gt;}&gt;
+      &lt;RevenueChart revenue={revenue} /&gt;  {/* ← y lo pasa por props */}
+    &lt;/Suspense&gt;
+  );
+}
+
+<strong style="color: #7b1fa2; font-size: 1.1em;">📦 COMPONENTE: app/ui/dashboard/revenue-chart.tsx</strong>
+export default async function RevenueChart({ revenue }: { revenue: Revenue[] }) {
+  // ← Solo recibe los datos, no los fetcha
+  return (
+    &lt;div&gt;
+      {/* Renderiza con el prop revenue */}
+    &lt;/div&gt;
+  );
+}</code>
+            </div>
+            
+            <h3>Ejemplo: Después (componente autónomo) ✅</h3>
+            
+            <div class="code-block">
+<code><strong style="color: #1e88e5; font-size: 1.1em;">📄 PÁGINA PRINCIPAL: app/dashboard/page.tsx</strong>
+export default async function DashboardPage() {
+  // ← El padre NO fetcha revenue, lo delega al componente
+  
+  return (
+    &lt;Suspense fallback={&lt;RevenueChartSkeleton /&gt;}&gt;
+      &lt;RevenueChart /&gt;  {/* ← Sin props, llama directo */}
+    &lt;/Suspense&gt;
+  );
+}
+
+<strong style="color: #7b1fa2; font-size: 1.1em;">📦 COMPONENTE: app/ui/dashboard/revenue-chart.tsx</strong>
+import { fetchRevenue } from '@/app/lib/data';
+
+export default async function RevenueChart() {
+  const revenue = await fetchRevenue();  {/* ← <mark style="background-color: #ffeb3b; color: #000; padding: 3px 8px; border-radius: 4px; font-weight: bold;">El componente fetcha sus propios datos</mark> */}
+  
+  return (
+    &lt;div&gt;
+      {/* Renderiza con SUS PROPIOS datos */}
+    &lt;/div&gt;
+  );
+}</code>
+            </div>
+            
+            <h3>¿Por qué es mejor?</h3>
+            
+            <table>
+                <tr>
+                    <th>Aspecto</th>
+                    <th>Con Props (Antes)</th>
+                    <th>Fetching Local (Después)</th>
+                </tr>
+                <tr>
+                    <td><strong>Responsabilidad</strong></td>
+                    <td>Padre obtiene datos, hijo solo renderiza</td>
+                    <td>Cada componente maneja sus datos</td>
+                </tr>
+                <tr>
+                    <td><strong>Reutilización</strong></td>
+                    <td>Difícil reutilizar (necesita props siempre)</td>
+                    <td>Fácil - importar y listo, ya sabe donde obtener datos</td>
+                </tr>
+                <tr>
+                    <td><strong>Acoplamiento</strong></td>
+                    <td>Alto - padre y hijo están ligados</td>
+                    <td>Bajo - componente es independiente</td>
+                </tr>
+                <tr>
+                    <td><strong>Performance</strong></td>
+                    <td>El padre espera a todos los datos</td>
+                    <td>Cada componente parallelize su fetch</td>
+                </tr>
+                <tr>
+                    <td><strong>Mantenibilidad</strong></td>
+                    <td>Si cambias la data source, actualiza padre e hijo</td>
+                    <td>Solo actualiza el componente</td>
+                </tr>
+            </table>
+            
+            <h3>¿Cómo funciona con Suspense?</h3>
+            
+            <p>Cuando cada componente fetcha sus propios datos:</p>
+            
+            <div class="code-block">
+<code><strong style="color: #1e88e5; font-size: 1.1em;">📄 PÁGINA PRINCIPAL: app/dashboard/page.tsx</strong>
+export default async function DashboardPage() {
+  return (
+    &lt;main&gt;
+      <strong style="color: #7b1fa2; font-size: 1.05em;">📦 COMPONENTE 1: CardWrapper</strong> (fetcha su propio cardData)
+      &lt;Suspense fallback={&lt;CardSkeleton /&gt;}&gt;
+        &lt;CardWrapper /&gt;
+      &lt;/Suspense&gt;
+      
+      <strong style="color: #ff7043; font-size: 1.05em;">📦 COMPONENTE 2: RevenueChart</strong> (fetcha su propio revenue)
+      &lt;Suspense fallback={&lt;RevenueChartSkeleton /&gt;}&gt;
+        &lt;RevenueChart /&gt;
+      &lt;/Suspense&gt;
+      
+      <strong style="color: #00897b; font-size: 1.05em;">📦 COMPONENTE 3: LatestInvoices</strong> (fetcha sus propias invoices)
+      &lt;Suspense fallback={&lt;InvoicesSkeleton /&gt;}&gt;
+        &lt;LatestInvoices /&gt;
+      &lt;/Suspense&gt;
+    &lt;/main&gt;
+  );
+}</code>
+            </div>
+            
+            <p><strong>Resultado:</strong> Los 3 componentes hacen peticiones a la BD <strong>en paralelo</strong> (simultáneamente), no secuencialmente. El usuario ve:</p>
+            
+            <ul>
+                <li>CardWrapper muestra su contenido tan pronto como está listo (componente rápido)</li>
+                <li>RevenueChart muestra su skeleton mientras se carga (componente lento)</li>
+                <li>LatestInvoices muestra su contenido cuando está listo (componente rápido)</li>
+                <li>Ningún componente espera por los otros - cada uno carga independientemente ✅</li>
+            </ul>
+            
+            <h3><span class="emoji">✨</span> Comparación: Antes vs. Después</h3>
+            
+            <div class="warning-box" style="background-color: #fff3e0;">
+                <strong>ANTES (Forzaban los datos por props):</strong>
+                <ul>
+                    <li>Dashboard fetcha cardData, latestInvoices, Y revenue en el page.tsx</li>
+                    <li>Page espera a que terminen TODOS los fetches (bloqueado por el más lento)</li>
+                    <li>Pasa todos los datos por props a componentes</li>
+                    <li>Componentes solo renderizaban (dumb components)</li>
+                </ul>
+            </div>
+            
+            <div class="success-box">
+                <strong>AHORA (Mejor práctica):</strong>
+                <ul>
+                    <li>Dashboard page.tsx solo maneja su layout y Suspense boundaries</li>
+                    <li>CardWrapper fetcha su propio cardData</li>
+                    <li>RevenueChart fetcha su propio revenue</li>
+                    <li>LatestInvoices fetcha sus propias invoices</li>
+                    <li>Todo en paralelo, máxima eficiencia ⚡</li>
+                </ul>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="section">
+            <h3><span class="emoji">📝</span> Regla General</h3>
+            
+            <p>Si un componente necesita datos:</p>
+            
+            <ul>
+                <li>✅ <strong>Mejor:</strong> Que el componente importe y llame a <code>fetchData()</code> directamente</li>
+                <li>⚠️ <strong>Aceptable:</strong> Que el padre lo fetche y lo pase por props (si es reutilizable en múltiples contextos)</li>
+                <li>❌ <strong>Evitar:</strong> Pasar datos por props si el componente siempre necesita los mismos datos</li>
+            </ul>
+            
+            <h3>Excepciones a la regla</h3>
+            
+            <p>Hay casos donde SÍ debes pasar datos por props:</p>
+            
+            <ul>
+                <li><strong>Componentes reutilizables:</strong> Si un componente se usa en múltiples páginas con diferentes datos, pasa por props</li>
+                <li><strong>Parámetros dinámicos:</strong> Si necesitas pasar <code>customerId</code> o datos específicos al componente, usa props</li>
+                <li><strong>Datos transformados:</strong> Si el padre prepara/transforma datos antes de pasarlos, es mejor hacerlo en el padre</li>
+            </ul>
+        
+        <hr>
+        
+        <!-- SUMMARY -->
+        <h2><span class="emoji">📌</span> Resumen - Reglas Clave (Completo)</h2>
+        <table>
+            <tr>
+                <th>Regla</th>
+                <th>Descripción</th>
+            </tr>
+            <tr>
+                <td><strong>CSS Global en Layout</strong></td>
+                <td>✅ Se importa en <code>app/layout.tsx</code></td>
+            </tr>
+            <tr>
+                <td><strong>CSS Global en otros archivos</strong></td>
+                <td>✅ También es posible (aunque mejor centralizarlo en Layout)</td>
+            </tr>
+            <tr>
+                <td><strong>CSS Modules</strong></td>
+                <td>✅ Se usan en componentes específicos (<code>.module.css</code>)</td>
+            </tr>
+            <tr>
+                <td><strong>Tailwind/Inline</strong></td>
+                <td>✅ Se usan directamente en componentes</td>
+            </tr>
+            <tr>
+                <td><strong>Google Fonts</strong></td>
+                <td>✅ Se importan desde <code>next/font/google</code> con autocomplete automático</td>
+            </tr>
+            <tr>
+                <td><strong>Componente Image</strong></td>
+                <td>✅ Prefiere <code>&lt;Image&gt;</code> sobre <code>&lt;img&gt;</code> para mejor rendimiento</td>
+            </tr>
+            <tr>
+                <td><strong>File-based Routing</strong></td>
+                <td>✅ La estructura de carpetas = rutas URL automáticas</td>
+            </tr>
+            <tr>
+                <td><strong>Subrutas</strong></td>
+                <td>✅ Crea rutas anidadas escribiendo <code>carpeta/page.tsx</code> al crear archivo</td>
+            </tr>
+            <tr>
+                <td><strong>Layouts anidados</strong></td>
+                <td>✅ Cada carpeta puede tener su propio <code>layout.tsx</code> que se aplica a sus subrutas</td>
+            </tr>
+            <tr>
+                <td><strong>Navegación interna</strong></td>
+                <td>✅ Usa <code>&lt;Link&gt;</code> de Next.js, no <code>&lt;a&gt;</code> tradicional</td>
+            </tr>
+        </table>
+        
+        <div class="timestamp">
+            <strong>Última actualización:</strong> 12 de febrero de 2026
+        </div>
+    </hr>
+</body>
+</html>
